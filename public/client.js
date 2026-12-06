@@ -4277,15 +4277,13 @@
       paneResult.append(buildResultSortControl(fillForfeit), fList);
     }
 
-    // Die Doppelwertung ist eine OPTIONALE Hausregel. Ohne sie ist "Hand aus"
-    // keine Punktbesonderheit - dann darf hier auch keine versprochen werden
-    // (Spieler-Report: Notiz erschien immer, die Wertung verdoppelte aber
-    // korrekterweise nur bei aktiver Regel).
+    // The doubling is an optional house rule and only the winner's: without
+    // the rule no note, and never a promise for the whole table.
     const handAusDoubles = !!(lastState.houseRules && lastState.houseRules.handAusDoubles);
     if (!forfeited && lastState.lastRoundWasHandAus && handAusDoubles) {
       const handAusNote = document.createElement('p');
       handAusNote.className = 'handAusNote';
-      handAusNote.textContent = L('🎉 Hand aus! Die komplette Rundenwertung zählt doppelt.', '🎉 Out in one! The entire round score counts double.');
+      handAusNote.textContent = L('🎉 Hand aus! Die Rundenwertung des Rundensiegers zählt doppelt.', '🎉 Out in one! The round winner’s score counts double.');
       paneResult.appendChild(handAusNote);
     }
     if (!forfeited && lastState.lastRoundResult) {

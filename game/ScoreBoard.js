@@ -18,7 +18,8 @@ function sumValues(cards) {
 /**
  * House rules (all optional, fixed when the game starts):
  * - handAusDoubles: whoever goes out in the very first turn of a round ("Hand
- *   aus") doubles the whole round score of every seat, minus points included.
+ *   aus") doubles their OWN round score; every other seat scores as usual
+ *   (doubling all seats also doubled what opponents had already melded).
  * - strictThreshold: the match ends only ABOVE the target (exactly 1000, a
  *   team's 2000, is not enough); off, reaching it ends the match.
  */
@@ -38,7 +39,7 @@ const DEFAULT_HOUSE_RULES = {
 function scoreRound(winnerId, players, options = {}) {
   const houseRules = { ...DEFAULT_HOUSE_RULES, ...(options.houseRules || {}) };
   const isHandAus = !!options.isHandAus;
-  const multiplier = isHandAus && houseRules.handAusDoubles ? 2 : 1;
+  const winnerMultiplier = isHandAus && houseRules.handAusDoubles ? 2 : 1;
 
   const result = {};
 
@@ -60,6 +61,7 @@ function scoreRound(winnerId, players, options = {}) {
       roundScore = laidOutValue - handValue;
     }
 
+    const multiplier = pid === winnerId ? winnerMultiplier : 1;
     roundScore *= multiplier;
 
     result[pid] = {

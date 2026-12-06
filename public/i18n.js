@@ -354,7 +354,7 @@ window.I18N_SERVER_PATTERNS = [
   [/^(.+?) legt die letzte Karte verdeckt ab und beendet die Runde!$/, '$1 discards the last card face down and ends the round!'],
   [/^(.+?) möchte das Spiel aufgeben \((\d+\/\d+)\)\.$/, '$1 wants to forfeit the game ($2).'],
   [/^🏳️ Spiel einvernehmlich aufgegeben.*$/, '🏳️ Game forfeited by mutual agreement - everyone agreed. Match over.'],
-  [/^Hand aus! Die komplette Rundenwertung wird verdoppelt\.$/, 'Out in one! The entire round score is doubled.'],
+  [/^Hand aus! Die Rundenwertung von (.+) wird verdoppelt\.$/, "Out in one! $1's round score is doubled."],
   [/^Hand aus! (.+) hat die komplette Hand in einem Zug ausgelegt\.$/, 'Out in one! $1 laid down the entire hand in a single turn.'],
   [/^Gleichstand bei (\d+) Punkten \((.+)\) - es wird eine weitere Runde gespielt\.$/, 'Tied at $1 points ($2) - one more round is played.'],
   [/^Spiel beendet! Gewinner: (.+)$/, 'Game over! Winner: $1'],
@@ -544,7 +544,7 @@ window.I18N_RULES_EN = `
     <li>Ace &amp; Joker = <b>20</b> points</li>
     <li>Queen of Spades = <b>100</b> points</li>
     <li>End of round: the winner scores their melds. Everyone else: melds count <b>plus</b>, remaining hand cards count <b>minus</b> – a Queen of Spades left in hand costs 100!</li>
-    <li><b>Out in one ("Hand aus"):</b> if the winner had nothing melded before their final turn and sheds the entire hand in one go, the round score doubles for everyone – when the house rule is active.</li>
+    <li><b>Out in one ("Hand aus"):</b> if the winner had nothing melded before their final turn and sheds the entire hand in one go, their own round score doubles – when the house rule is active. Everyone else scores as usual.</li>
   </ul>
 
   <h3>2 vs 2</h3>

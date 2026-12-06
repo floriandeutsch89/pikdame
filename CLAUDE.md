@@ -223,7 +223,8 @@ Zweiter Satz gleichen Werts wird in den eigenen gemergt (Joker → freie Farbe);
 **Ausmachen nur per Abwurf der letzten Karte** (verdeckt, nicht aufnehmbar;
 auch kein Joker-Tausch mit der letzten Handkarte — `swapJoker` verweigert ihn). Getauschter Joker zählt +20
 in der Auslage. „Hand aus“ verdoppelt NUR mit Hausregel `handAusDoubles`
-(Standard aus; Anzeige/Protokoll dürfen sonst keine Verdopplung behaupten).
+(Standard aus; Anzeige/Protokoll dürfen sonst keine Verdopplung behaupten) und NUR die
+Wertung des Ausmachenden (alle Sitze verdoppeln belohnte Gegner mit Auslage).
 **Leerer Ziehstapel: nichts nachlegen, Ablage nie mischen** — wer die oberste
 Ablagekarte nicht nehmen kann, beendet die Runde (kein Sieger-Bonus).
 160 Züge ohne Auslage → Unentschieden. **Ablagekarte nicht nehmbar, wenn das

@@ -142,7 +142,8 @@ where they are implemented:
 | A joker on the table shows which card it stands in for | `client.js` |
 | Points: 2–9 = 5 · 10/J/Q/K = 10 · Ace/Joker = 20 · ♠Q = 100; game ends at 1000 | `Card.js`, `ScoreBoard.js` |
 
-**House rules** (selectable at game start): "hand aus counts double",
+**House rules** (selectable at game start): "hand aus counts double" (only for
+whoever goes out; everyone else scores as usual),
 "more than 1000 to win", bot difficulty (Anfänger / Fortgeschritten / Zen).
 
 <details>
@@ -155,8 +156,9 @@ where they are implemented:
 3. **Bots are heuristics**, not a solver — rule-abiding, table-aware, and they
    never voluntarily discard a joker (except as the winning discard of the
    last card).
-4. **"Hand aus"** = the round ends within the very first turn, regardless of
-   who starts.
+4. **"Hand aus"** = the winner had nothing melded before their final turn and
+   sheds the whole hand in that one turn. With the house rule on, only their
+   own round score doubles.
 5. For **ambiguous joker combinations** the game asks via an overlay instead
    of guessing (`enumerateMeldOptions` in `Rules.js`).
 </details>
