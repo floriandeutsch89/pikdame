@@ -15,8 +15,8 @@ engine lives in `GameManager` (flag `teamMode`).
 - **Scoring:** every seat is scored exactly as in a normal game (melds plus,
   hand minus, ♠Q 100, a swapped joker 20, no minus for whoever goes out). A
   team's round result is the sum of its two seats. The house rule "Hand aus
-  zählt doppelt" doubles every seat's round score as always, so both team sums
-  double (decided: stays so). The other round ends (empty draw pile, 160 turns
+  zählt doppelt" doubles only the seat that went out, as in a normal game; the
+  partner and both opponents score as usual. The other round ends (empty draw pile, 160 turns
   without a meld, a deadlock) score per seat as always, then sum.
 - **Game end at 2000:** a team reaches 2000 shared points, twice the solo
   target (`ScoreBoard.TEAM_GAME_END_THRESHOLD = 2 * GAME_END_THRESHOLD`, the

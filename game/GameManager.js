@@ -2433,15 +2433,14 @@ class GameManager {
       }
       this._endAttempt('finished');
     } else if (isHandAus) {
-      // Die Verdopplung ist eine OPTIONALE Hausregel (handAusDoubles, standardmäßig
-      // AUS). Das Protokoll behauptete sie bisher unabhängig davon - die Wertung
-      // selbst war immer korrekt gesperrt (Spieler-Report). Ohne die Regel bleibt
-      // "Hand aus" die reine Leistungsmeldung, ohne Punktversprechen.
+      // The log promises the doubling only with the house rule on, and only
+      // for whoever went out (the other seats score as usual).
       const doubles = !!(this.houseRules && this.houseRules.handAusDoubles);
+      const who = winnerPlayer ? winnerPlayer.name : '?';
       this.addLog(
         doubles
-          ? `Hand aus! Die komplette Rundenwertung wird verdoppelt.`
-          : `Hand aus! ${winnerPlayer ? winnerPlayer.name : '?'} hat die komplette Hand in einem Zug ausgelegt.`
+          ? `Hand aus! Die Rundenwertung von ${who} wird verdoppelt.`
+          : `Hand aus! ${who} hat die komplette Hand in einem Zug ausgelegt.`
       );
     }
     // The match goes on: what this round decided is due now, not at the match's end.
