@@ -2047,13 +2047,6 @@ async function challengeBoardResponse(req, res) {
   }));
 }
 
-/** Given up: the day stays used. Never throws. */
-async function closeChallengeAttempt(game) {
-  const human = game.players.find((p) => !p.isBot);
-  if (PUBLIC_MODE || !human) return;
-  try { await challengeStore.closeAttempt(game.challengeDate, human.name); } catch (err) { logCrash('challenge-attempt', err, { player: human.name }); }
-}
-
 // The restore above deleted the file (crash-loop guard); from here on it is
 // rewritten periodically so a hard kill loses at most one interval of play.
 const snapshotTimer = setInterval(() => writeSessionsSnapshot({ quiet: true }), SNAPSHOT_INTERVAL_MS);
@@ -3122,7 +3115,6 @@ wss.on('connection', (ws, req) => {
       case 'forfeitRound': {
         const r = game.forfeitRound(playerId);
         if (r && r.error) sendError(ws, r.error);
-        else if (game.challengeDate && game.gameOverInfo && game.gameOverInfo.forfeited) await closeChallengeAttempt(game);
         break;
       }
       case 'undoMeld': {
