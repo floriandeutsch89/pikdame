@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.149.0] - 2026-12-14
+
+### Changed
+- Abhängigkeiten aktualisiert (automatischer Dependabot-Check): @simplewebauthn/server 14.1.0→14.2.0, ws 8.23.1→8.23.2, jsdom 31.0.1→31.2.0
+
 ## [2.148.3] - 2026-12-04
 
 ### Changed
