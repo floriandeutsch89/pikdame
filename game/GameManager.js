@@ -2118,6 +2118,8 @@ class GameManager {
     if (this.phase !== 'playing' && this.phase !== 'roundEnd') return { error: 'Es läuft gerade keine Partie.' };
     const p = this.players.find((x) => x.id === playerId && !x.isBot);
     if (!p) return { error: 'Nur Mitspieler am Tisch können aufgeben.' };
+    // One attempt per day: leaving pauses it until midnight, giving up is not offered.
+    if (this.challengeDate) return { error: 'Die Tages-Challenge kann man nicht aufgeben - verlassen geht, sie wartet bis Mitternacht.' };
     if (!this._forfeitVotes) this._forfeitVotes = new Set();
     if (this._forfeitVotes.has(playerId)) this._forfeitVotes.delete(playerId);
     else this._forfeitVotes.add(playerId);

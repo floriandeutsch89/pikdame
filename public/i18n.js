@@ -340,6 +340,7 @@ window.I18N_SERVER_PATTERNS = [
   [/^Du hast dieses Spiel aufgegeben - ein Bot spielt deinen Platz zu Ende\.$/, 'You gave up this game - a bot plays your seat to the end.'],
   [/^Verlassen geht nur in der Lobby - im Spiel: Haus oben links › „Spiel aufgeben“\.$/, 'Leaving is only possible in the lobby - in a game: house icon top left › "Forfeit game".'],
   [/^Du sitzt nicht an diesem Tisch\.$/, 'You are not seated at this table.'],
+  [/^Die Tages-Challenge kann man nicht aufgeben - verlassen geht, sie wartet bis Mitternacht\.$/, 'The daily challenge cannot be given up - you can leave, it waits until midnight.'],
   [/^(.+?) zieht eine Karte vom Stapel\.$/, '$1 draws a card from the pile.'],
   [/^(.+?) nimmt die oberste Ablagekarte \((.+?)\) - sie muss sofort gelegt werden, danach folgt der Rest des Stapels\.$/, '$1 takes the top discard ($2) – it must be melded immediately, then the rest of the pile follows.'],
   [/^(.+?) nimmt die restlichen (\d+) Karten des Ablagestapels auf\.$/, '$1 picks up the remaining $2 cards of the discard pile.'],
