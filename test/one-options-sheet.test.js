@@ -205,6 +205,16 @@ test('forfeit lives in the home dialog: two taps, the old server vote', async (t
   assert.ok(!btn.classList.contains('armed'));
 });
 
+test('the daily challenge offers no forfeit: leaving pauses it instead', async (t) => {
+  const { $, feed, click, shown } = await setup(t);
+  feed({ ...table(), challengeDate: '2026-12-14' });
+  click($('homeBtn'));
+  assert.ok(shown('homeOverlay'));
+  assert.ok(!shown('forfeitBtn'), 'no give-up button');
+  assert.ok(!shown('forfeitHint'));
+  assert.ok(shown('homeConfirmBtn'), 'leaving stays possible');
+});
+
 test('forfeit with others: the toast names the real button, withdrawing is one tap', async (t) => {
   const { $, feed, click, sent, toast, tick } = await setup(t);
   const votes = () => sent.filter((m) => m.type === 'forfeitRound').length;

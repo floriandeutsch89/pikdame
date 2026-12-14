@@ -336,6 +336,20 @@ test('forfeit: erst wenn ALLE aktiven Spieler zustimmen, endet das ganze Spiel (
   assert.deepEqual(game.gameOverInfo.finalTotals, { p1: 120, p2: 340, p3: 90 });
 });
 
+test('forfeit: the daily challenge cannot be given up, in play or at round end', () => {
+  const { game } = makeGame(1);
+  game.challengeDate = '2026-12-14';
+  for (const phase of ['playing', 'roundEnd']) {
+    game.phase = phase;
+    const r = game.toggleForfeitVote('p1');
+    assert.ok(r.error, `refused in ${phase}`);
+    assert.equal(game.phase, phase);
+    assert.ok(!game.gameOverInfo);
+    assert.equal(game._forfeitVotes ? game._forfeitVotes.size : 0, 0, 'no vote recorded');
+  }
+  game.destroy();
+});
+
 test('forfeit: ein einziger verbundener Mensch (Rest Bots) gibt das Spiel allein auf', () => {
   const game = __autoCutHook(new GameManager(() => {}));
   game.addOrReconnectPlayer('p1', 'Mensch');
