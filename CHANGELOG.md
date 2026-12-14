@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.150.0] - 2026-12-14
+
+### Changed
+- Die Tages-Challenge lässt sich nicht mehr aufgeben: „Spiel aufgeben“ fehlt dort
+  im Haus-Dialog und am Rundenende. Verlassen geht weiter, die Challenge wartet
+  bis Mitternacht und läuft am selben Punkt weiter.
+
 ## [2.149.0] - 2026-12-14
 
 ### Changed
