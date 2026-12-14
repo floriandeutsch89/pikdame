@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.151.0] - 2026-12-14
+
+### Changed
+- Hausregel „Hand aus zählt doppelt“: Verdoppelt wird nur noch die Rundenwertung
+  dessen, der Hand aus macht. Alle anderen werden normal gewertet, ihre bereits
+  ausgelegten Karten zählen nicht mehr doppelt
+
 ## [2.150.0] - 2026-12-14
 
 ### Changed
