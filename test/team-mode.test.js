@@ -152,18 +152,18 @@ test('team scoring: every seat is scored as always, each team gets the sum', () 
   g.destroy();
 });
 
-test('"Hand aus" with its house rule doubles every seat as always - both team sums double', () => {
+test('"Hand aus" with its house rule doubles only the seat that went out', () => {
   const g = teamTable(4);
   g.setHouseRules({ handAusDoubles: true });
   deal(g);
   endRound(g, {
     p2: { laid: [card('H', '9', 0), card('D', '9', 0), card('S', '9', 0)], hand: [], handAus: true }, // +15 x2
-    p1: { laid: [], hand: [card('C', '5', 0)] }, // -5 x2
-    p3: { laid: [], hand: [card('C', 'K', 0)] }, // -10 x2
-    p4: { laid: [], hand: [card('C', '3', 0)] }, // -5 x2
+    p1: { laid: [], hand: [card('C', '5', 0)] }, // -5
+    p3: { laid: [], hand: [card('C', 'K', 0)] }, // -10
+    p4: { laid: [], hand: [card('C', '3', 0)] }, // -5
   }, 'p2');
   assert.equal(g.lastRoundWasHandAus, true);
-  assert.deepEqual(g.roundHistory[0].teamScores, [-30, 20]);
+  assert.deepEqual(g.roundHistory[0].teamScores, [-15, 25]);
   g.destroy();
 });
 

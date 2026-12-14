@@ -101,7 +101,7 @@ test('"Hand aus" verdoppelt, wenn der Gewinner vor seinem letzten Zug NICHTS lie
   assert.equal(game.phase, 'roundEnd');
   assert.equal(game.lastRoundWasHandAus, true);
   assert.equal(game.lastRoundResult.p1.roundScore, 40); // 20 * 2
-  assert.equal(game.lastRoundResult.p2.roundScore, -20); // -10 * 2
+  assert.equal(game.lastRoundResult.p2.roundScore, -10); // only the winner doubles
 });
 
 test('"Hand aus" greift NICHT mehr, wenn vorher schon ein Zug beendet wurde', () => {

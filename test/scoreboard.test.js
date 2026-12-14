@@ -57,17 +57,21 @@ test('Joker zählt 20 Punkte', () => {
   assert.equal(result.p1.roundScore, 20);
 });
 
-test('Hausregel "Hand aus zählt doppelt": verdoppelt die GESAMTE Rundenwertung aller Spieler', () => {
+test('house rule "Hand aus zählt doppelt": doubles only the score of whoever went out', () => {
   const result = scoreRound(
     'p1',
     {
       p1: { laidOutCards: [H('A')], handCards: [] }, // 20
       p2: { laidOutCards: [], handCards: [H('K'), H('2')] }, // 0 - 15 = -15
+      p3: { laidOutCards: [H('A'), H('K')], handCards: [H('2')] }, // 30 - 5 = 25
     },
     { isHandAus: true, houseRules: { handAusDoubles: true } }
   );
   assert.equal(result.p1.roundScore, 40);
-  assert.equal(result.p2.roundScore, -30);
+  assert.equal(result.p1.breakdown.multiplier, 2);
+  assert.equal(result.p2.roundScore, -15, 'minus points of the others stay single');
+  assert.equal(result.p3.roundScore, 25, 'melds of the others are not doubled');
+  assert.equal(result.p3.breakdown.multiplier, 1);
 });
 
 test('Hausregel "Hand aus" ohne Aktivierung hat keinen Effekt', () => {

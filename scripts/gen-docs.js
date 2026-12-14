@@ -406,7 +406,7 @@ ${edges}
 | | |
 | --- | --- |
 | Game ends at | **${ScoreBoard.GAME_END_THRESHOLD}** points ("2 gegen 2": **${ScoreBoard.TEAM_GAME_END_THRESHOLD}** shared points per team) |
-| \`handAusDoubles\` (default) | \`${hr.handAusDoubles}\` - going out in one turn doubles the round score |
+| \`handAusDoubles\` (default) | \`${hr.handAusDoubles}\` - going out in one turn doubles the round score of whoever went out |
 | \`strictThreshold\` (default) | \`${hr.strictThreshold}\` - if true the game ends only *above* ${ScoreBoard.GAME_END_THRESHOLD}, not *at* it |
 
 The winner of a round scores only their melds. Everyone else scores
