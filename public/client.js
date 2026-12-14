@@ -3643,7 +3643,7 @@
   }
   function forfeitShown() {
     const st = lastState;
-    return !!(st && st.phase === 'playing' && !st.tutorialMode && st.players.some((p) => p.id === playerId && !p.isBot));
+    return !!(st && st.phase === 'playing' && !st.tutorialMode && !st.challengeDate && st.players.some((p) => p.id === playerId && !p.isBot));
   }
   function renderForfeit() {
     const st = lastState;
@@ -3666,10 +3666,7 @@
       el('forfeitHint').textContent = humans > 1
         ? L('Die Partie endet erst, wenn alle aktiven Spieler zustimmen – dann ohne Sieger und ohne Wertung.',
           'The match only ends once every active player agrees – then with no winner and no score.')
-        : st.challengeDate
-          ? L('Die Challenge endet sofort ohne Wertung – dein Versuch für heute ist damit verbraucht.',
-            'The challenge ends at once, unscored – that uses up today’s attempt.')
-          : st.towerStage
+        : st.towerStage
             ? L('Die Etage endet sofort – ohne Sterne.', 'The floor ends at once – no stars.')
             : L('Die Partie endet sofort – ohne Sieger und ohne Wertung.', 'The match ends at once – no winner, no score.');
     }
@@ -4659,7 +4656,7 @@
     // not once the game is already over). Same unanimous vote as in-game.
     const rfBtn = el('resultForfeitBtn');
     const rfSeated = lastState.players.some((p) => p.id === playerId && !p.isBot);
-    const showRoundEndForfeit = lastState.phase === 'roundEnd' && rfSeated && !forfeited;
+    const showRoundEndForfeit = lastState.phase === 'roundEnd' && rfSeated && !forfeited && !lastState.challengeDate;
     rfBtn.classList.toggle('hidden', !showRoundEndForfeit);
     if (showRoundEndForfeit) {
       const fv = lastState.forfeitVotes || [];
