@@ -11,8 +11,8 @@
   "license": "MIT",
   "engines": { "node": ">=20" },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "ws": "^8.23.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ws": "^8.23.3",
     "zod": "^4.0.0"
   }
 }
