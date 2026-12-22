@@ -2313,12 +2313,6 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
   text-align: center;
 }
 #toastContainer.visible { opacity: 1; transform: translate(-50%, -50%); }
-/* The recap after looking away: a short list instead of one line. */
-#toastContainer.recap { max-width: min(380px, 90vw); text-align: left; }
-#toastContainer .recapHead { display: block; margin-bottom: 4px; font-size: var(--fs-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-#toastContainer .recapLine { display: block; font-size: var(--fs-label); font-weight: 500; line-height: 1.35; }
-#toastContainer .recapLine + .recapLine { margin-top: 3px; }
-#toastContainer .recapMore { color: var(--text-muted); }
 /* Table (client.js seatToast): over the hand bar's info line, growing upward to the action bar's
    content at most. Compact type: two lines fit that band (~39 px). max-content: `left` alone halves it. */
 #toastContainer.atHand {
@@ -2328,7 +2322,6 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
 }
 /* It fades in place: sliding in, it brushed the cards below. */
 #toastContainer.atHand, #toastContainer.atHand.visible { transform: translate(-50%, -100%); }
-#toastContainer.atHand.recap { padding: 8px 14px; } /* a list, not a line */
 /* Start screen and game lobby: at the top over the logo, where no control sits (the middle
    covered the code's buttons and the seats). */
 #toastContainer.atTop {
