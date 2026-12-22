@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.153.0] - 2026-12-22
+
+### Removed
+- Die Einblendung „Seit du weg warst“ beim Zurückkehren an den Tisch ist weg;
+  verpasste Züge stehen weiterhin im Protokoll
+
 ## [2.152.0] - 2026-12-21
 
 ### Changed
