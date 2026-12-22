@@ -1147,6 +1147,12 @@ async function fanOut() {
           if (sc === 'gamelobby') {
             await page.evaluate(() => document.getElementById('houseRulesSection').scrollIntoView({ block: 'center' }));
             await shot('gamelobby');
+            // Phones fold the house rules: once more with them open.
+            if (await page.isVisible('#houseRulesFold')) {
+              await page.click('#houseRulesFold');
+              await page.evaluate(() => document.getElementById('houseRulesSection').scrollIntoView({ block: 'center' }));
+              await shot('gamelobby-rules');
+            }
           }
           else {
             await page.click('.seatDiff'); await page.waitForTimeout(300);

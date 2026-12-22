@@ -2651,10 +2651,11 @@
     const botLevels = new Set(lastState.players.filter((p) => p.isBot).map((p) => p.botDifficulty || 'zen'));
     setCtl('ruleBotLevel', botLevels.size === 0 ? (lastState.botLevel || 'medium') : botLevels.size === 1 ? [...botLevels][0] : 'mixed');
     // House rules are read-only for non-hosts.
-    el('houseRulesSection').querySelectorAll('input, select, button').forEach((ctrl) => {
+    el('houseRulesBody').querySelectorAll('input, select, button').forEach((ctrl) => {
       ctrl.disabled = !isHost;
     });
     syncSegments();
+    renderHouseRulesSummary(hr, target, botLevels);
 
     const team = isTeamGame();
     document.querySelectorAll('.seatCountBtn').forEach((btn) => {
@@ -2686,6 +2687,27 @@
     renderTeamNames();
     try { renderStammtisch(); } catch (e) { /* never critical */ }
   }
+
+  /** The folded house rules in one line: what the table plays, without unfolding it. */
+  function renderHouseRulesSummary(hr, target, botLevels) {
+    const parts = [];
+    if (hr.handAusDoubles) parts.push(L('Hand aus doppelt', 'Going out from hand doubles'));
+    if (hr.strictThreshold) parts.push(L(`über ${target} Punkte`, `more than ${target} points`));
+    if (!parts.length) parts.push(L('Standardregeln', 'Standard rules'));
+    if (botLevels.size) {
+      const level = botLevels.size === 1 ? BOT_DIFF[[...botLevels][0]] : null;
+      parts.push(L(`Bots ${level ? level.short() : 'Gemischt'}`, `Bots ${level ? level.short() : 'Mixed'}`));
+      if (hr.botPace === 'fast') parts.push(L('schnelles Tempo', 'fast pace'));
+      if (hr.botPace === 'slow') parts.push(L('gemütliches Tempo', 'relaxed pace'));
+    }
+    const secs = Number(hr.turnTimerSeconds) || 0;
+    parts.push(secs ? L(`Timer ${secs} s`, `${secs} s timer`) : L('kein Timer', 'no timer'));
+    el('houseRulesSummary').textContent = parts.join(' · ');
+  }
+  el('houseRulesFold').addEventListener('click', () => {
+    const open = el('houseRulesSection').classList.toggle('open');
+    el('houseRulesFold').setAttribute('aria-expanded', String(open));
+  });
 
   // "2 gegen 2", lobby: a name per team. Any human of the team edits it (sent on
   // Enter, leaving the field or the check); the server cleans it like a player name.
@@ -10737,7 +10759,7 @@
       };
       face = `<rect class="khFace" ${box}/>` +
         (rim ? `<rect class="khRim ${rim}" x="${-w / 2 + 2.6}" y="${-h + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="2"/>` : '') +
-        rank + `<use class="khPip" href="#i-cardhouse" x="${w / 2 - 15}" y="${-h + 16}" width="11" height="11"/>` +
+        rank + `<use class="khPip" href="#i-${rim === 'boss' ? 'swords' : 'cardhouse'}" x="${w / 2 - 15}" y="${-h + 16}" width="11" height="11"/>` +
         [0, 1, 2].map(star).join('');
     } else {
       face = `<rect class="khGhost" ${box}/>` + rank +
@@ -10796,7 +10818,8 @@
         li > -1 ? 'khDealt' : '', fx.wobble === slot.stage ? 'khWobble' : '', towerBossName(s) ? 'boss' : ''].filter(Boolean).join(' ');
       const pop = fx.pop && fx.pop[slot.stage] !== undefined ? fx.pop[slot.stage] : 3;
       const body = look === 'plan'
-        ? `<text class="khPlan" x="${khNum(slot.cx)}" y="${khNum(slot.cy + 4)}">${slot.stage}</text>`
+        ? `<text class="khPlan" x="${khNum(slot.cx)}" y="${khNum(slot.cy + 4)}">${slot.stage}</text>` +
+          (towerBossName(s) ? `<use class="khGlyph khBossGlyph" href="#i-swords" x="${khNum(slot.cx - 5.5)}" y="${khNum(slot.cy - 18)}" width="11" height="11"/>` : '')
         : khCardSvg(slot, s, look, { stars: st.stars, pop, closed: st.closed });
       // Hit areas tile the row: half a tent per card, a whole row high.
       const hitX = slot.side < 0 ? slot.tent - KH.gap / 2 : slot.tent;
@@ -11071,6 +11094,7 @@
       ? `<b>${info.stars} / ${max}</b> ${escapeHtml(L('Sternen diesen Monat', 'stars this month'))}${days ? ` · ${escapeHtml(days)}` : ''}`
       : escapeHtml(L('Lädt …', 'Loading …'));
     el('towerRules').innerHTML = info ? towerRulesHtml(info) : '';
+    el('towerBossLegend').classList.toggle('hidden', !(info && info.stages.some((st) => st.boss)));
     const archive = (info && info.archive) || [];
     el('towerArchive').innerHTML = towerArchiveHtml(archive);
     el('towerArchiveBox').classList.toggle('hidden', !archive.length);
@@ -12346,8 +12370,8 @@
       const fam = BADGE_FAMILIES.find((f) => f.id === key);
       return fam ? familyTile(fam) : singleTile(key);
     };
-    const section = (title, keys) => (keys.length
-      ? `<h4 class="achSection">${escapeHtml(title)} (${keys.length})</h4><div class="achGrid">${keys.map(tile).join('')}</div>`
+    const section = (title, keys, few = false) => (keys.length
+      ? `<h4 class="achSection">${escapeHtml(title)} (${keys.length})</h4><div class="achGrid${few ? ' few' : ''}">${keys.map(tile).join('')}</div>`
       : '');
     box.classList.remove('hidden');
     // Folded: the three closest goals - a wall of 30+ locked tiles said nothing.
@@ -12355,13 +12379,13 @@
     // Season badges belong to the account; folded shows the newest three.
     const seasonTiles = canPickFavorites() && seasonAwards.length
       ? `<h4 class="achSection">${escapeHtml(L('Saison-Abzeichen', 'Season badges'))} (${seasonAwards.length})</h4>` +
-        `<div class="achGrid">${(achShowAll ? seasonAwards : seasonAwards.slice(0, 3)).map(seasonAwardTile).join('')}</div>`
+        `<div class="achGrid${achShowAll ? '' : ' few'}">${(achShowAll ? seasonAwards : seasonAwards.slice(0, 3)).map(seasonAwardTile).join('')}</div>`
       : '';
     const body = seasonTiles + (achShowAll
       ? section(L('Freigeschaltet', 'Unlocked'), order.unlocked) + section(L('Noch offen', 'Still open'), order.locked)
       : near.length
-        ? section(L('Fast geschafft', 'Almost there'), near)
-        : section(L('Zuletzt freigeschaltet', 'Recently unlocked'), order.unlocked.slice(0, 3)));
+        ? section(L('Fast geschafft', 'Almost there'), near, true)
+        : section(L('Zuletzt freigeschaltet', 'Recently unlocked'), order.unlocked.slice(0, 3), true));
     // Favourites on top, folded too: a family tile changes name and emoji with
     // each tier, so this list is where a favourite is found and removed.
     const favs = favKeys.map((key) => ({ key, m: favoriteEmoji(me, key) })).filter((f) => f.m);

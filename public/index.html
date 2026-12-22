@@ -559,7 +559,10 @@
 
 
       <div id="houseRulesSection" class="lobby-section hidden">
-        <h2>Hausregeln</h2>
+        <h2 id="houseRulesTitle">Hausregeln</h2>
+        <!-- Phones: folded to one line that names the rules (client.js renderHouseRulesSummary); desktop shows them all. -->
+        <button type="button" id="houseRulesFold" class="rulesFold" aria-expanded="false" aria-controls="houseRulesBody" aria-labelledby="houseRulesTitle houseRulesSummary"><span id="houseRulesSummary"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div id="houseRulesBody" class="houseRulesBody">
         <label class="rule-toggle"><span>Hand aus zählt doppelt</span><input type="checkbox" id="ruleHandAus" class="ruleSwitch" /></label>
         <label class="rule-toggle"><span id="ruleStrictLabel">Über 1000 Punkte zum Gewinnen (genau 1000 reicht nicht)</span><input type="checkbox" id="ruleStrict1000" class="ruleSwitch" /></label>
         <!-- Segment buttons only write the hidden <select>: it stays the single
@@ -611,6 +614,7 @@
             <option value="mixed" disabled hidden>Gemischt</option>
           </select>
         </div>
+        </div><!-- /houseRulesBody -->
       </div>
       </div><!-- /sessionPanels -->
 
@@ -858,7 +862,7 @@
     <!-- KONTO (nur auf Servern mit aktivierten Accounts sichtbar) -->
     <section id="accountOverlay" class="overlay hidden" data-sheet-close="accountCloseBtn">
       <div class="overlay-card">
-        <h2 id="accountTitle"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Konto</span></h2>
+        <h2 id="accountTitle" class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Konto</span></h2>
         <div id="accountLoggedOut">
           <div class="accountTabs">
             <button id="accountTabLogin" type="button" class="btn-secondary accountTab active">Anmelden</button>
@@ -962,7 +966,7 @@
     <!-- TAGES-CHALLENGE: Erklaerung VOR dem Start (statt Kaltstart ins Spiel) -->
     <section id="challengeIntroOverlay" class="overlay hidden" data-sheet-close="challengeCancelBtn">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-podium"/></svg><span>Tages-Challenge</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-podium"/></svg><span>Tages-Challenge</span></h2>
         <p>Heute spielen alle Spieler weltweit exakt dasselbe Kartendeck – gegen dieselben drei Bots. Wer holt die meisten Punkte aus den gleichen Karten?</p>
         <p>Ein Versuch pro Tag: Dein Ergebnis kommt mit deinem Spielernamen in die Bestenliste (7 Tage sichtbar).</p>
         <p id="challengePlayedNote" class="challengePlayedNote hidden">Heute hast du die Challenge schon gespielt – morgen gibt es ein neues Deck.</p>
@@ -986,7 +990,7 @@
     <!-- STAMMTISCH: my tables (account) + found a persistent group table -->
     <section id="stammtischOverlay" class="overlay hidden" data-sheet-close="stammtischCancelBtn">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span>Stammtisch</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span>Stammtisch</span></h2>
         <p class="lobby-hint">Ein fester Tisch für deine Runde: ein Code für immer, eine Bilanz über alle Partien und eine Revanche-Serie (Best of 3). Wer den Code kennt, landet immer am aktuellen Tisch.</p>
         <div id="stammtischMine" class="stammtischMine hidden">
           <h3>Meine Stammtische</h3>
@@ -1009,7 +1013,7 @@
     <!-- A start-screen Stammtisch chip opens the group's record; the table is one tap further. -->
     <section id="stammtischSheetOverlay" class="overlay hidden" data-sheet-close="stammtischSheetCloseBtn">
       <div class="overlay-card stammtischSheet" role="dialog" aria-labelledby="stammtischSheetName">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span id="stammtischSheetName"></span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span id="stammtischSheetName"></span></h2>
         <p id="stammtischSheetMeta" class="stammtischSheetMeta"></p>
         <div id="stammtischSheetBody" class="stammtischSheetBody"></div>
         <!-- Pinned: the record and its matches scroll under the two buttons (SE, landscape). -->
@@ -1024,7 +1028,7 @@
          rotates by weekday; the arrows browse the archive (no XP there). -->
     <section id="puzzleOverlay" class="overlay hidden" data-sheet-close="puzzleCloseBtn">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Tagesrätsel</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Tagesrätsel</span></h2>
         <div class="puzzleNav">
           <button id="puzzlePrevBtn" type="button" class="btn-icon puzzleNavBtn" title="Vorheriger Tag" aria-label="Vorheriger Tag"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <span id="puzzleDay" class="puzzleDay"></span>
@@ -1077,7 +1081,7 @@
       <div class="overlay-card homeCard">
         <!-- Text and actions: side by side in landscape (style.css), stacked elsewhere. -->
         <div class="homeText">
-          <h2><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Zum Startbildschirm?</span></h2>
+          <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Zum Startbildschirm?</span></h2>
           <!-- Mode-aware (client.js): solo tables have no bot takeover and close by themselves. -->
           <p class="homeTable">Du verlässt den Tisch. Kommst du nicht bald zurück, übernimmt ein Bot deinen Platz - mit dem Spiel-Code kannst du jederzeit wieder einsteigen.</p>
           <p class="lobby-hint homeTable">Das Spiel bleibt offen. Ein neues kannst du erst starten, wenn du dieses aufgibst.</p>
@@ -1112,7 +1116,7 @@
         <div id="towerHouse" class="khHouse"></div>
         <div class="khSide">
           <!-- The rims of the floor cards: red for a handicap, gold for a risk; both dashed. -->
-          <p class="khLegend"><svg class="khLegendMark" viewBox="0 0 26 18" aria-hidden="true"><rect class="mod" x="2" y="2" width="9" height="14" rx="1.5"/><rect class="risk" x="15" y="2" width="9" height="14" rx="1.5"/></svg><span>Gestrichelte Kante: ab Etage 11 mit Sonderregel</span></p>
+          <p class="khLegend"><svg class="khLegendMark" viewBox="0 0 26 18" aria-hidden="true"><rect class="mod" x="2" y="2" width="9" height="14" rx="1.5"/><rect class="risk" x="15" y="2" width="9" height="14" rx="1.5"/></svg><span>Gestrichelt: Sonderregel</span><span id="towerBossLegend" class="khLegendBoss hidden"><svg class="icon khLegendSwords" aria-hidden="true"><use href="#i-swords"/></svg><span>Schwerter: Boss-Kampf</span></span></p>
           <div id="towerDetail" class="khDetail" aria-live="polite"></div>
           <details id="towerRulesBox" class="khMore">
             <summary><span>So funktioniert das Kartenhaus</span><svg class="icon khMoreChevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
@@ -1156,7 +1160,7 @@
     <!-- PAUSE (im Spiel, nur mit Zustimmung aller) -->
     <section id="pauseOverlay" class="overlay overlayTop hidden">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Spiel pausiert</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Spiel pausiert</span></h2>
         <p id="pauseInfo">Das Spiel ist pausiert. Es geht weiter, sobald alle zustimmen.</p>
         <button id="pauseResumeBtn" class="btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Fortsetzen</span></button>
       </div>
@@ -1174,7 +1178,7 @@
     <!-- PARTIE-RUECKBLICK (Runde fuer Runde durch die beendete Partie) -->
     <section id="replayOverlay" class="overlay hidden" data-sheet-close="replayCloseBtn">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><span>Partie-Rückblick</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><span>Partie-Rückblick</span></h2>
         <div class="replayNav">
           <button id="replayPrevBtn" class="btn-secondary">◀</button>
           <span id="replayRoundLabel">–</span>
@@ -1198,7 +1202,7 @@
     <section id="settingsOverlay" class="overlay hidden" data-sheet-close="settingsOverlayCloseBtn">
       <div class="overlay-card prefCard">
         <div class="prefHead">
-          <h2 id="settingsOverlayTitle"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Optionen</span></h2>
+          <h2 id="settingsOverlayTitle" class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Optionen</span></h2>
           <!-- Names the OTHER language in that language, top right like on any website. -->
           <button type="button" id="langBtn" class="prefLang" title="Sprache"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span></span></button>
         </div>
@@ -1480,7 +1484,7 @@
 
     <section id="rulesOverlay" class="overlay hidden" data-sheet-close="rulesCloseBtn">
       <div class="overlay-card">
-        <h2 id="rulesTitle"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Spielregeln</span></h2>
+        <h2 id="rulesTitle" class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Spielregeln</span></h2>
         <div id="rulesContent" class="changelogContent">
           <h3>Ziel &amp; Karten</h3>
           <p>2–4 Spieler (Bots füllen auf), 110 Karten: zwei komplette Decks plus 6 Joker. Jeder erhält 15 Handkarten. Wer zuerst alle Karten los ist, gewinnt die Runde.</p>
@@ -1562,7 +1566,7 @@
     <!-- STATISTIK -->
     <section id="statsOverlay" class="overlay hidden" data-sheet-close="statsCloseBtn">
       <div class="overlay-card">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Statistik</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Statistik</span></h2>
         <!-- Three questions, three tabs: how am I doing, how do I compare,
              what did I play. Each fits about one phone screen. -->
         <div class="statsTabs">
@@ -1692,7 +1696,7 @@
     <!-- TUTORIAL GESCHAFFT: the ending after the scoring of round 1. -->
     <section id="tutorialDoneOverlay" class="overlay hidden" data-sheet-close="tutorialDoneStayBtn">
       <div class="overlay-card tutorialDone">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><span>Tutorial geschafft</span></h2>
+        <h2 class="iconTitle"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><span>Tutorial geschafft</span></h2>
         <p class="tutorialDoneLead">Das kannst du jetzt:</p>
         <ul class="tutorialDonePoints">
           <li><svg class="icon" aria-hidden="true"><use href="#i-cards"/></svg><span>Sätze und Folgen ab drei Karten auslegen</span></li>
