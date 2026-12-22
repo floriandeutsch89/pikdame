@@ -538,7 +538,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   user-select: all; -webkit-user-select: all;
 }
 .session-banner-actions { display: flex; gap: 8px; width: 100%; }
-.session-banner-actions .btn-secondary { flex: 1; padding: 11px 10px; font-size: 0.8rem; }
+.session-banner-actions .btn-secondary { flex: 1; min-height: var(--tap-min); padding: 11px 10px; font-size: var(--fs-label); }
 
 /* Side-by-side actions inside a modal (e.g. "Pik Dame abwerfen?"). Own class
    on purpose: .session-banner-actions above only ever styles .btn-secondary,
@@ -695,6 +695,22 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: var(--glass-strong); color: var(--text);
 }
 #newTeamDetails input::placeholder { color: var(--text-muted); }
+
+/* Phones: the rules folded behind one line that names them (they made the lobby 1.5 screens
+   long); from 1100px the panel has the room and always shows them. */
+.rulesFold {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: var(--tap-min); padding: 6px 0;
+  background: none; border: 0; color: var(--text);
+  font: inherit; font-size: var(--fs-label); font-weight: 500; line-height: 1.35; text-align: left; cursor: pointer;
+}
+.rulesFold .icon { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform 0.2s var(--ease); }
+.open > .rulesFold .icon { transform: rotate(180deg); }
+.lobby-section:not(.open) > .houseRulesBody { display: none; }
+@media (min-width: 1100px) {
+  .rulesFold { display: none; }
+  .lobby-section > .houseRulesBody, .lobby-section:not(.open) > .houseRulesBody { display: contents; }
+}
 
 /* House rules: label left, switch right; the whole row is the tap target. */
 .rule-toggle {
@@ -864,7 +880,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   position: relative;
   display: flex; align-items: center; gap: 10px;
   flex-wrap: nowrap;
-  padding: calc(8px + var(--safe-top)) 14px 8px;
+  padding: calc(8px + var(--safe-top)) 10px 8px; /* flush with the chips below */
   background: var(--glass);
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid var(--glass-border);
@@ -2497,7 +2513,7 @@ body.raidActive #toastContainer.atHand { margin-top: 0; } /* the hand bar lies b
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  margin: -12px 2px 6px;
+  margin: -4px 2px -2px; /* clear of the score line on the panel's edge */
 }
 .handToolbar > :first-child { justify-self: start; }
 .handToolbar > :last-child { justify-self: end; }
@@ -3469,7 +3485,10 @@ html[data-uiscale="xlarge"] .card-compact { width: 40px; height: 57px; min-width
 .khCaption b { font-size: var(--fs-label); color: var(--card-ink); }
 .khHouse.khBusy { cursor: pointer; }
 .khOldLayer { pointer-events: none; }
-.khLegend { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: var(--fs-hint); color: var(--text-muted); }
+.khLegend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 2px 0 8px; font-size: var(--fs-hint); color: var(--text-muted); }
+.khLegendBoss { display: inline-flex; align-items: center; gap: 5px; }
+.khLegendBoss.hidden { display: none; }
+.khLegendSwords { width: 14px; height: 14px; flex-shrink: 0; color: var(--boss); }
 .khLegendMark { width: 20px; height: 14px; flex-shrink: 0; }
 .khLegendMark rect { fill: none; stroke-width: 2; stroke-dasharray: 2.5 1.6; }
 .khLegendMark .mod { stroke: var(--paper-mod); }
@@ -5227,6 +5246,7 @@ input:disabled { opacity: 0.65; }
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   grid-auto-flow: dense; /* the full-width .achDetail lands below its tile's row */
 }
+.achGrid.few { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* folded: at most three, no hole beside them */
 .achTile {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -6482,8 +6502,8 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start;
   }
   #lobby.inSession #houseRulesSection > h2 { grid-column: 1 / -1; }
-  #lobby.inSession #houseRulesSection > .rule-toggle { grid-column: 1; }
-  #lobby.inSession #houseRulesSection > .rule-choice:has(#ruleTurnTimer) { grid-column: 2; grid-row: 2 / span 2; }
+  #lobby.inSession #houseRulesSection .rule-toggle { grid-column: 1; }
+  #lobby.inSession #houseRulesSection .rule-choice:has(#ruleTurnTimer) { grid-column: 2; grid-row: 2 / span 2; }
   #lobby.inSession .sessionPanels > * { max-width: none; margin-bottom: 12px; }
   #lobby.inSession #nonHostHint { grid-area: hint; }
   #lobby.inSession #sessionBanner { grid-area: code; }
@@ -6874,7 +6894,7 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
    Kartenhaus floors 10/15/20 (public/boss-fight.js): the boss panel instead of
    the opponents' chips, life bars, the entrance, the hit effects. Its own dark
    surface in every theme; red is the boss, green my life, violet the curse. */
-.bossPanel, .bossIntro, #bossFx, .bossResult, .bossLifeSlot, .khMod.boss, .khFloor.boss {
+.bossPanel, .bossIntro, #bossFx, .bossResult, .bossLifeSlot, .khMod.boss, .khFloor.boss, .khLegendBoss {
   --boss: #e5484d; --boss-hi: #ff6b6f; --boss-soft: rgba(229, 72, 77, 0.28);
   --boss-gold: #d9b86a; --boss-ink: #f4d9da; --boss-dark: #1a1016;
   --hp-me: #3ecf8e; --curse: #8c52ff;

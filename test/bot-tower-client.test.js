@@ -52,7 +52,7 @@ function boot({ storage = {}, reduceMotion = false } = {}) {
   window.sessionStorage.setItem('pikdame_splash_seen', '1');
   window.localStorage.setItem('pikdame_player_name', 'Ben');
   for (const [k, v] of Object.entries(storage)) window.localStorage.setItem(k, v);
-  for (const src of ['i18n.js', 'client.js']) window.eval(fs.readFileSync(path.join(pub, src), 'utf8'));
+  for (const src of ['i18n.js', 'boss-fight.js', 'client.js']) window.eval(fs.readFileSync(path.join(pub, src), 'utf8'));
   const ws = sockets[sockets.length - 1];
   const doc = window.document;
   const sent = (type) => ws.sent.filter((m) => m.type === type);
@@ -239,7 +239,7 @@ test('the language switch redraws the sheet and the tile', () => {
   assert.strictEqual(floorEl(t, 2).getAttribute('aria-label'), 'Floor 2: against Easy, Medium - 1 of 3 stars');
   assert.strictEqual(t.doc.querySelector('#towerHouse svg').getAttribute('aria-label'),
     'House of Cards in October: 2 of 20 floors cleared, 4 of 60 stars, next up: floor 3');
-  assert.strictEqual(t.doc.querySelector('.khLegend span').textContent, 'Dashed edge: a special rule from floor 11');
+  assert.strictEqual(t.doc.querySelector('.khLegend span').textContent, 'Dashed: special rule');
   assert.strictEqual(t.doc.querySelector('#towerTile .ttTitle').textContent, 'House of Cards');
   assert.strictEqual(t.doc.getElementById('towerTileStatus').textContent, 'Floor 3 · 4/60');
   t.window.close();
@@ -365,6 +365,18 @@ test('floor cards: cleared floors face up with their stars and rim, the next one
   assert.ok(card(13).querySelector('.khGhost') && !card(13).querySelector('.khGlyph'));
   assert.deepStrictEqual(t.errors, []);
   t.window.close();
+});
+
+test('boss floors carry the swords, built or not, and only their month explains them', () => {
+  const t = startScreen();
+  t.ws.fire('message', towerInfo());
+  openSheet(t);
+  assert.ok(!t.shown('towerBossLegend'), 'a month without bosses: no legend for them');
+  t.ws.fire('message', towerInfo({ month: '2026-12', today: '2026-12-19', stages: BotTower.publicStages('2026-12'), best: HALF, stars: 30, cleared: 12, unlocked: 13 }));
+  assert.ok(t.shown('towerBossLegend'));
+  for (const n of [10, 15, 20]) assert.ok(floorEl(t, n).querySelector('use[href="#i-swords"]'), `floor ${n}: swords`);
+  assert.strictEqual(floorEl(t, 16).querySelector('use[href="#i-swords"]'), null, 'an ordinary floor has none');
+  assert.deepStrictEqual(t.errors, []);
 });
 
 test('floor cards: crowned - all twenty stand, the Queen of Spades on top, plates under every upper tent', () => {

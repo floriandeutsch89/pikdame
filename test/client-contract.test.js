@@ -255,14 +255,14 @@ test('icon contract: every <use href="#i-..."> resolves to a defined <symbol>', 
 
 test('icon contract: icon-only buttons keep an accessible name', () => {
   // Replacing an emoji with an <svg> removes the text a screen reader used to
-  // announce - every icon-only control must carry aria-label or title.
+  // announce - every icon-only control must carry aria-label, aria-labelledby or title.
   const missing = [];
   for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
     const [, attrs, inner] = m;
     const hasIcon = /<use href="#i-/.test(inner);
     const textLeft = inner.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
     if (!hasIcon || textLeft) continue; // has a visible label -> fine
-    if (!/aria-label=|title=/.test(attrs)) {
+    if (!/aria-label(ledby)?=|title=/.test(attrs)) {
       missing.push((attrs.match(/id="([^"]+)"/) || [, '(no id)'])[1]);
     }
   }

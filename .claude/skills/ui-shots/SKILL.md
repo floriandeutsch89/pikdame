@@ -166,7 +166,7 @@ node .claude/skills/ui-shots/scripts/ui-shots.js --out <dir> \
   badge: the gold banner and the badge chip), `gameover-challenge` (board + share),
   `puzzle`, `puzzle-turn` / `puzzle-out` (that kind injected, one meld
   laid), `puzzle-refused` (two melds selected at once: "Auslegen" refused with the rule's reason), `puzzle-solved` (three stars, then the "Aufgaben" tile), `challenge` (intro after the day's attempt), `challenge-open` (intro before it: only the count), `gamelobby` (house
-  rules), `botdiff` (the strength picker), `stammtisch` (the record
+  rules; phones fold them, `gamelobby-rules` is the same unfolded), `botdiff` (the strength picker), `stammtisch` (the record
   sheet behind the start-screen chip, with its newest matches: today's "2 gegen 2"
   and two solo matches), `stammtisch-lobby` (a game lobby
   shown as a seat at the mock Stammtisch: its record panel), `settings` / `settings-aids` /

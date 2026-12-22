@@ -247,6 +247,25 @@ test('house rules: segments mirror the host settings and send changes through th
   assert.ok(!doc.getElementById('ruleBotLevelMixed').classList.contains('hidden'), 'mixed levels get the hint');
 });
 
+test('house rules: folded to one line that names them, open for a guest too', async (t) => {
+  const { doc, feed, click } = await setup(t);
+  const line = () => doc.getElementById('houseRulesSummary').textContent;
+  const plain = lobby();
+  feed({ ...plain, houseRules: { ...plain.houseRules, handAusDoubles: false, strictThreshold: false, turnTimerSeconds: 0, botPace: 'normal' } });
+  assert.equal(line(), 'Standardregeln · Bots Mittel · kein Timer');
+  feed({ ...plain, isHost: false, houseRules: { ...plain.houseRules, handAusDoubles: true, strictThreshold: true, turnTimerSeconds: 60, botPace: 'slow' } });
+  assert.equal(line(), 'Hand aus doppelt · über 1000 Punkte · Bots Mittel · gemütliches Tempo · Timer 60 s');
+  const fold = doc.getElementById('houseRulesFold');
+  const section = doc.getElementById('houseRulesSection');
+  assert.ok(!fold.disabled, 'a guest may look');
+  assert.equal(fold.getAttribute('aria-expanded'), 'false');
+  click(fold);
+  assert.ok(section.classList.contains('open'));
+  assert.equal(fold.getAttribute('aria-expanded'), 'true');
+  feed(plain);
+  assert.ok(section.classList.contains('open'), 'a new state does not fold it again');
+});
+
 test('house rules: guests see the choice but cannot change it; the switches are whole-row labels', async (t) => {
   const { doc, feed, click, sent } = await setup(t);
   feed(lobby({ isHost: false }));
