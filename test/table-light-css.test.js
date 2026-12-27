@@ -142,9 +142,8 @@ test('table light css: the phases look as designed', () => {
     assert.ok(ratio(t, PHASES.morning) <= 1 && ratio(t, PHASES.morning) >= 0.985, `${t}: morning room x${ratio(t, PHASES.morning).toFixed(3)} (cooler, not darker)`);
     assert.strictEqual(light(t, PHASES.evening).daylight.a, 0, `${t}: no daylight in the evening`);
   }
-  assert.ok(near(ratio('table', PHASES.evening, 'pool'), 1.03, 1e-4), 'table lamp +3 %');
   assert.ok(near(ratio('bordeaux', PHASES.evening, 'pool'), 1.01, 1e-4), 'bordeaux lamp +1 %');
-  for (const t of ['night', 'felt', 'love']) assert.ok(near(ratio(t, PHASES.evening, 'pool'), 1, 1e-4), `${t}: lamp at day lightness`);
+  for (const t of ['table', 'night', 'felt', 'love']) assert.ok(near(ratio(t, PHASES.evening, 'pool'), 1, 1e-4), `${t}: lamp at day lightness`);
   assert.strictEqual(light('kitchen', PHASES.night).daylight.a, 1, 'kitchen keeps its glow');
   assert.ok(near(ratio('kitchen', PHASES.evening, 'pool'), 1.03, 1e-4), 'kitchen lamp lifts the middle by 3 %');
   assert.ok(light('kitchen', PHASES.morning).window.a === 1 && light('table', PHASES.morning).window.a === 0, 'window band only in the kitchen');

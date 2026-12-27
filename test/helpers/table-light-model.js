@@ -323,6 +323,7 @@ const floorOf = (L) => {
 };
 
 module.exports = {
+  evaluate, themeTokens,
   CSS, START, END, SECTION, RULES, SUPPORTS, ruleOf, stripComments, THEMES,
   over, lum, contrast, deltaE2000, toOklab, light,
   cascadeSurfaces, textBackgrounds, inks, floorOf,

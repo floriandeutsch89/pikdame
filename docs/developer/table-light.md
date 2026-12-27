@@ -41,7 +41,7 @@ fallback, like `game/GameDay.js`.
 
 Per theme the section sets a small light budget. Dark themes: the room is
 ×0.88 in the evening and ×0.70 at night, the lamp brings the middle back to day
-lightness (graphite +3 %, bordeaux +1 %), warm; at night it is smaller and
+lightness (bordeaux +1 %), warm; at night it is smaller and
 ×0.865. The kitchen (dark ink on light wood) never gets darker: its glow and
 vignette stay, the lamp lifts the middle by 3 %, and only there a window band
 lights the top in the morning.
@@ -69,6 +69,16 @@ lights the top in the morning.
 - **Composed with theme-cascade**: wherever that test holds muted text at
   4.5:1 at noon, it stays at 4.5:1 at every minute of the day.
 - **One minute's step stays invisible**: CIEDE2000 below 0.5 per minute.
+
+## Table material
+
+The default theme "Spieltisch" is blue cloth in a wooden frame (`style.css`,
+section TABLE MATERIAL): a cloth tile replaces the grain on the table and lies
+on the start screen, a wood tile is the ground of the top bar and the hand tray
+(no backdrop blur there). `scripts/render-materials.js` prerenders both tiles
+into `public/materials/`; run it only when a tile changes. Text on the wood is
+checked against `--rail`, the wood's lightest tone, in
+`test/theme-material.test.js`.
 
 ## Traps
 
