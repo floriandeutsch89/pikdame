@@ -187,6 +187,7 @@ window.I18N_STATIC = {
   'Name des Stammtischs': 'Name of the regulars table',
   'Erscheinungsbild wählen': 'Choose appearance',
   'Bordeaux': 'Bordeaux',
+  'Blaues Tuch': 'Blue cloth',
   'Abhebe-Position': 'Cut position',
   'Pik Dame': 'Pik Dame',
   'Ich': 'Me',

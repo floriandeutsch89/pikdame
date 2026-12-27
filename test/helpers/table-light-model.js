@@ -59,7 +59,7 @@ function varsOf(block) {
   return v;
 }
 const ROOT = varsOf(CSS.match(/\n:root \{([\s\S]*?)\n\}/)[1]);
-const THEMES = ['table', 'night', 'felt', 'love', 'bordeaux', 'kitchen'];
+const THEMES = ['table', 'night', 'felt', 'cloth', 'love', 'bordeaux', 'kitchen'];
 const themeTokens = (name) => ({ ...ROOT, ...varsOf(CSS.match(new RegExp(`\\[data-theme="${name}"\\] \\{([\\s\\S]*?)\\n\\}`))[1]) });
 
 // --- Colour maths ----------------------------------------------------------------
@@ -323,6 +323,7 @@ const floorOf = (L) => {
 };
 
 module.exports = {
+  evaluate, themeTokens,
   CSS, START, END, SECTION, RULES, SUPPORTS, ruleOf, stripComments, THEMES,
   over, lum, contrast, deltaE2000, toOklab, light,
   cascadeSurfaces, textBackgrounds, inks, floorOf,

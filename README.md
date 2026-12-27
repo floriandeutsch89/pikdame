@@ -52,7 +52,7 @@ external frontend dependencies.
 - **Robust in operation**: reconnect with bot takeover, running games survive
   server restarts (session snapshot), heartbeat against zombie connections,
   armored error handling on client and server.
-- **Six design themes** (table/night/felt/queen-of-hearts/bordeaux/grandma's
+- **Seven design themes** (table/night/felt/blue-cloth/queen-of-hearts/bordeaux/grandma's
   kitchen — the last one light instead of dark; bordeaux unlocks at level 25), card fan, synthesized sound
   (offline-capable, no audio files), haptics.
 - **Unlockable card backs** tied to your own record (10 wins, 25 games,

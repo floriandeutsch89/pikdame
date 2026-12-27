@@ -79,8 +79,8 @@ const THEMES = [...new Set([...css.matchAll(/\[data-theme="([a-z]+)"\]/g)].map((
 /** The rule whose selector list names exactly this theme (table shares its block with :root). */
 const themeRule = (theme) => RULES.find((r) => r.selectors.includes(`[data-theme="${theme}"]`));
 
-test('theme cascade: the parser sees all six themes and their blocks', () => {
-  assert.deepEqual(THEMES, ['bordeaux', 'felt', 'kitchen', 'love', 'night', 'table']);
+test('theme cascade: the parser sees all seven themes and their blocks', () => {
+  assert.deepEqual(THEMES, ['bordeaux', 'cloth', 'felt', 'kitchen', 'love', 'night', 'table']);
   for (const t of THEMES) assert.ok(themeRule(t), `block for ${t}`);
   assert.ok(RULES.length > 500, `parsed ${RULES.length} rules`);
 });
@@ -108,9 +108,10 @@ test('theme cascade: the applied --drawn differs clearly from the applied --acce
     const dist = rgb(drawn.value).reduce((s, v, i) => s + Math.abs(v - rgb(accent.value)[i]), 0);
     assert.ok(dist > 150, `${theme}: --drawn ${drawn.value} too close to --accent ${accent.value} (${dist})`);
   }
-  // The two gold themes draw in cyan (the bug: felt fell back to the amber default).
+  // The gold and brass themes draw in cyan (the bug: felt fell back to the amber default).
   assert.strictEqual(applied('felt', '--drawn').value, '#5ad1ff');
   assert.strictEqual(applied('bordeaux', '--drawn').value, '#5ad1ff');
+  assert.strictEqual(applied('cloth', '--drawn').value, '#5ad1ff');
 });
 
 // Muted text (captions, counters, turn steps) must reach WCAG AA wherever it sits. Blended

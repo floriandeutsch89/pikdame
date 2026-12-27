@@ -70,6 +70,16 @@ lights the top in the morning.
   4.5:1 at noon, it stays at 4.5:1 at every minute of the day.
 - **One minute's step stays invisible**: CIEDE2000 below 0.5 per minute.
 
+## Table material
+
+The theme "Blaues Tuch" (`cloth`) is blue cloth in a wooden frame (`style.css`,
+section TABLE MATERIAL): a cloth tile replaces the grain on the table and lies
+on the start screen, a wood tile is the ground of the top bar and the hand tray
+(no backdrop blur there). `scripts/render-materials.js` prerenders both tiles
+into `public/materials/`; run it only when a tile changes. Text on the wood is
+checked against `--rail`, the wood's lightest tone, in
+`test/theme-material.test.js`.
+
 ## Traps
 
 - **WCAG luminance is not OKLab lightness.** The cooler morning shifted the felt

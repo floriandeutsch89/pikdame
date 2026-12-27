@@ -4,7 +4,7 @@
    Glas-Panels (backdrop-filter), große Radien, weiche mehrstufige
    Schatten, satte Verläufe mit Licht-Vignette. Signature: der beleuchtete
    "Tisch-Spot" hinter den Stapeln + das Karten-Tray unten.
-   Drei Stimmungen über CSS Custom Properties (data-theme), Karten bleiben
+   Sieben Stimmungen über CSS Custom Properties (data-theme), Karten bleiben
    immer helles "Papier". No foreign host: icons are an inline sprite, the
    one display font is self-hosted (public/fonts/README.md).
    ========================================================================= */
@@ -136,6 +136,43 @@
   --shadow-3: 0 14px 44px rgba(0,0,0,0.55);
 }
 
+[data-theme="cloth"] {
+  /* Blue cloth in a wooden frame (section TABLE MATERIAL), ivory ink, brass accent. */
+  --bg: #173048;
+  --bg-deep: #0c1b2a;
+  --bg-glow: #1e3e5c;
+  --glass: rgba(255,236,210,0.06);
+  --glass-strong: rgba(255,236,210,0.11);
+  --glass-border: rgba(255,236,210,0.16);
+  --accent: #f0bd78;
+  --accent-2: #d1954a;
+  --accent-ink: #2b1804;
+  --accent-soft: rgba(240,189,120,0.22);
+  --drawn: #5ad1ff; /* brass accent - the draw marker goes cyan, as in felt */
+  --text: #f7eedd;
+  /* Muted text: 4.5:1 on the felt, its glass and the pills on it (test/theme-cascade).
+     Each theme tunes only the alpha of its own tint. */
+  --text-muted: rgba(244,232,212,0.84);
+  --danger: #ffaaa4;
+  --success: #7ddc9c;
+  /* Ink for text and controls on the light dialog paper (test/theme-contrast). */
+  --paper-accent: #85580f;
+  --paper-success: #00774b;
+  --paper-danger: #a83e41;
+  --paper-mod: #c2255f; /* Kartenhaus floors 11-20: red edge, CVD-distinct from the accent */
+  --danger-ink: #2a0a0a;
+  --card-bg: #fcf8ee;
+  --card-ink: #241c16;
+  --card-border: rgba(60,40,20,0.18);
+  --suit-red: #c9303f;
+  --suit-black: #241f1c;
+  --joker: #8b5cf6;
+  --spot: rgba(240,200,150,0.08);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-2: 0 4px 16px rgba(0,0,0,0.38);
+  --shadow-3: 0 12px 40px rgba(0,0,0,0.5);
+}
+
 [data-theme="love"] {
   --bg: #3a0f24;
   --bg-deep: #260817;
@@ -183,7 +220,8 @@
   --r-md: 18px;
   --r-lg: 24px;
   --r-pill: 999px;
-  --ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1.2); /* springy: only cards, pets, trophies and the like */
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1); /* buttons, chevrons, sheets, bars: settles, never overshoots */
 
   /* --- Type scale ---------------------------------------------------------
      One ladder for the whole UI. Before this, sibling buttons in the same row
@@ -369,7 +407,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--text-muted);
   font-size: var(--fs-micro); font-weight: 700;
   letter-spacing: 0.02em;
-  transition: color 0.15s ease, background 0.15s ease, transform 0.15s var(--ease);
+  transition: color 0.15s ease, background 0.15s ease, transform 0.15s var(--ease-ui);
 }
 /* Thin labels next to them: a slightly heavier stroke matches the other start-screen icons. */
 .lobbyTool .icon { width: 1.5em; height: 1.5em; stroke-width: 2.2; }
@@ -396,12 +434,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .themeBtn {
   width: 34px; height: 34px; border-radius: 50%;
   border: 2px solid rgba(255,255,255,0.25);
-  transition: transform 0.2s var(--ease), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s var(--ease-ui), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .themeBtn[data-theme-choice="table"] { background: linear-gradient(145deg, #1c2530, #0a0c10); border-color: rgba(47,214,176,0.5); }
 .themeBtn[data-theme-choice="night"] { background: linear-gradient(145deg, #2a3160, #0a0c16); }
 .themeBtn[data-theme-choice="love"]  { background: linear-gradient(145deg, #a2325f, #3a0f24); }
 .themeBtn[data-theme-choice="felt"]  { background: linear-gradient(145deg, #1a5236, #071e14); border-color: rgba(233,200,106,0.55); }
+.themeBtn[data-theme-choice="cloth"] { background: linear-gradient(145deg, #24486a 55%, #402819 55%); border-color: rgba(240,189,120,0.55); }
 .themeBtn.active {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -429,15 +468,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
      spacing and share a centre line - as plain inline children they sat
      glued together ("⌂Statistik"). */
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  transition: transform 0.15s var(--ease), box-shadow 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), box-shadow 0.2s ease, opacity 0.2s ease;
 }
 .btn-primary {
   border-radius: var(--r-pill);
   background: linear-gradient(145deg, var(--accent), var(--accent-2));
   color: var(--accent-ink);
-  box-shadow: 0 6px 20px var(--accent-soft), var(--shadow-1), inset 0 1px 0 rgba(255,255,255,0.35);
+  box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255,255,255,0.35);
 }
-.btn-primary:active { transform: scale(0.97); box-shadow: 0 3px 10px var(--accent-soft); }
+.btn-primary:active { transform: scale(0.97); }
 /* Without this a disabled primary button looked tappable (#304). */
 .btn-primary:disabled { opacity: 0.35; box-shadow: none; transform: none; filter: grayscale(0.6); cursor: default; }
 .btn-secondary {
@@ -599,7 +638,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .legal-page h2 {
   font-size: 0.78rem; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text);
   margin: 22px 0 6px;
 }
 .legal-page p { margin: 0 0 10px; font-size: 0.9rem; }
@@ -631,7 +670,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   margin: 0 0 4px;
   font-family: var(--font-display);
   font-size: var(--fs-body); font-weight: 700;
-  color: var(--accent);
+  color: var(--text);
 }
 .lobby-hint { font-size: 0.76rem; color: var(--text-muted); margin: 0 0 12px; line-height: 1.45; }
 
@@ -641,13 +680,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-size: 1.1rem; font-weight: 800;
   background: var(--glass-strong); color: var(--text);
   border: 1px solid var(--glass-border);
-  transition: transform 0.15s var(--ease), background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.2s ease, border-color 0.2s ease;
 }
 .seatCountBtn.active {
   background: linear-gradient(145deg, var(--accent), var(--accent-2));
   color: var(--accent-ink);
   border-color: transparent;
-  box-shadow: 0 4px 14px var(--accent-soft);
 }
 .seatCountBtn:active { transform: scale(0.92); }
 .seatCountBtn:disabled { opacity: 0.3; }
@@ -667,7 +705,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: 32px; height: 32px; border-radius: 9px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.85rem; background: transparent; color: var(--text);
-  transition: background 0.15s ease, transform 0.15s var(--ease);
+  transition: background 0.15s ease, transform 0.15s var(--ease-ui);
 }
 .seatControls .btn-icon:active { background: var(--glass-strong); transform: scale(0.9); }
 .seatControls .btn-icon.active {
@@ -704,7 +742,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: none; border: 0; color: var(--text);
   font: inherit; font-size: var(--fs-label); font-weight: 500; line-height: 1.35; text-align: left; cursor: pointer;
 }
-.rulesFold .icon { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform 0.2s var(--ease); }
+.rulesFold .icon { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform 0.2s var(--ease-ui); }
 .open > .rulesFold .icon { transform: rotate(180deg); }
 .lobby-section:not(.open) > .houseRulesBody { display: none; }
 @media (min-width: 1100px) {
@@ -738,12 +776,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 4px; border: none; border-radius: 9px;
   background: transparent; color: var(--text);
   font-size: var(--fs-label); font-weight: 700; line-height: 1.15;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s var(--ease);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s var(--ease-ui);
 }
 .segBtn.active {
   background: linear-gradient(145deg, var(--accent), var(--accent-2));
   color: var(--accent-ink);
-  box-shadow: 0 4px 14px var(--accent-soft);
 }
 .segBtn:active { transform: scale(0.96); }
 .segBtn:disabled { cursor: default; transform: none; }
@@ -787,6 +824,35 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   mix-blend-mode: overlay;
   pointer-events: none;
   z-index: -2; /* with the mark, below the turn light: a pool gliding above it never re-rasters the grain */
+}
+
+/* ============================ TABLE MATERIAL ============================
+   "Blaues Tuch": cloth under the cards, the top bar and the hand tray as its wooden rails.
+   Prerendered tiles (scripts/render-materials.js); --rail is the wood's lightest tone, the
+   ground its text is checked on (test/theme-material.test.js). */
+[data-theme="cloth"] { --rail: #4a3122; }
+[data-theme="cloth"] #table::after {
+  background-image: url('materials/cloth.webp'); background-size: 192px 192px;
+  opacity: 1; mix-blend-mode: normal;
+}
+[data-theme="cloth"] #lobby {
+  background:
+    url('materials/cloth.webp') 0 0 / 192px 192px,
+    radial-gradient(120% 55% at 50% -8%, var(--bg-glow) 0%, transparent 62%),
+    radial-gradient(100% 45% at 50% 108%, var(--bg-deep) 0%, transparent 55%),
+    var(--bg);
+}
+[data-theme="cloth"] :is(#topBar, #handWrapper) {
+  background: var(--rail) url('materials/rail-wood.webp') 0 0 / 720px 240px;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-theme="cloth"] #topBar {
+  border-bottom-color: #160c06;
+  box-shadow: inset 0 -1px 0 rgba(255, 214, 160, 0.16), 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+[data-theme="cloth"] #handWrapper {
+  border-top-color: #160c06;
+  box-shadow: inset 0 1px 0 rgba(255, 214, 160, 0.18), 0 -6px 18px rgba(0, 0, 0, 0.35);
 }
 
 /* ============================ TABLE LIGHT ============================
@@ -853,6 +919,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       radial-gradient(140% 100% at 50% 45%, transparent var(--room-in), var(--room-ink) 100%),
       var(--felt);
   }
+  [data-theme="cloth"] #table { --lamp-l: 0; --warm-a: 0; --warm-b: 0.006; --desat-n: 0; --cool-l: -0.012; } /* a warmer lamp turns the blue cloth grey */
   [data-theme="night"] #table { --lamp-l: 0; --warm-b: 0.010; --cool-l: -0.008; } /* lamp light turns the indigo violet, not brown */
   [data-theme="felt"] #table { --lamp-l: 0; --warm-a: 0.004; --warm-b: 0.028; --cool-a: -0.004; --cool-b: -0.016; --cool-l: -0.012; }
   /* Red felts cool towards blue only: pulling them towards green lifted the luminance. */
@@ -894,7 +961,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: var(--tap-min); height: var(--tap-min); border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: var(--fs-body); flex-shrink: 0;
-  transition: transform 0.15s var(--ease), background 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.2s ease;
 }
 .btn-icon:active { transform: scale(0.9); }
 /* Pause vote tally: without it a tap with 2+ humans seemed to do nothing
@@ -1623,7 +1690,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 26px 22px calc(22px + var(--safe-bottom) / 2);
   max-width: 420px; width: 100%; max-height: 82vh; overflow-y: auto;
   box-shadow: var(--shadow-3);
-  animation: overlayIn 0.3s var(--ease);
+  animation: overlayIn 0.3s var(--ease-ui);
 }
 @keyframes overlayIn {
   from { opacity: 0; transform: translateY(24px) scale(0.97); }
@@ -1886,7 +1953,7 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
 .rmBar { position: relative; flex: 1 1 auto; min-width: 40px; height: 8px; border-radius: var(--r-pill); background: rgba(0,0,0,0.1); overflow: hidden; }
 .rmBar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--r-pill); }
 .rmBar .rmOld { background: var(--card-ink); opacity: 0.5; }
-.rmBar .rmGain { background: var(--paper-success); transform-origin: left; animation: rmGain 1.1s var(--ease) 0.3s both; }
+.rmBar .rmGain { background: var(--paper-success); transform-origin: left; animation: rmGain 1.1s var(--ease-ui) 0.3s both; }
 @keyframes rmGain { from { transform: scaleX(0); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rmBar .rmGain { animation: none; } }
 .rmNext { flex: 0 0 auto; white-space: nowrap; }
@@ -1929,7 +1996,7 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
   top: 50%; height: var(--tap-min); transform: translateY(-50%);
 }
 /* Same chevron as "Mehr" below, turning the same way. */
-.resultBreakdown summary .icon { width: 1.1em; height: 1.1em; transition: transform 0.2s var(--ease); }
+.resultBreakdown summary .icon { width: 1.1em; height: 1.1em; transition: transform 0.2s var(--ease-ui); }
 .resultBreakdown[open] summary .icon { transform: rotate(180deg); }
 .resultBreakdown summary::-webkit-details-marker { display: none; }
 .bdLine {
@@ -1979,7 +2046,7 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
   border: 1px solid var(--paper-line);
   background: rgba(0,0,0,0.03);
   color: var(--card-ink);
-  transition: transform 0.15s var(--ease), background 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.15s ease, border-color 0.15s ease;
 }
 .jcOption:active { background: var(--accent-soft); border-color: var(--accent); transform: scale(0.98); }
 @media (hover: hover) { .jcOption:hover { border-color: var(--accent); } }
@@ -2172,7 +2239,7 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
   padding: 6px 16px calc(14px + var(--safe-bottom));
   z-index: var(--z-overlay-ui);
   box-shadow: var(--shadow-3);
-  animation: logSheetIn 0.22s var(--ease);
+  animation: logSheetIn 0.22s var(--ease-ui);
 }
 @keyframes logSheetIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #logPanel { animation: none; } }
@@ -2277,7 +2344,7 @@ a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset
   background: linear-gradient(145deg, var(--accent), var(--accent-2));
   color: var(--accent-ink);
   box-shadow: var(--shadow-2);
-  animation: updateBannerIn 0.28s var(--ease);
+  animation: updateBannerIn 0.28s var(--ease-ui);
 }
 @keyframes updateBannerIn { from { transform: translateY(-100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .updateBanner { animation: none; } }
@@ -2616,7 +2683,7 @@ body.raidActive #toastContainer.atHand { margin-top: 0; } /* the hand bar lies b
   background: transparent; color: var(--text-muted);
   border-radius: 10px;
 }
-.emoteMoreBtn .icon { transition: transform 0.2s var(--ease); }
+.emoteMoreBtn .icon { transition: transform 0.2s var(--ease-ui); }
 .emoteExpanded .emoteMoreBtn .icon { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .emoteMoreBtn .icon { transition: none; } }
 
@@ -3200,7 +3267,7 @@ body.dndActive #discardPile { outline: 2px dashed var(--accent-soft); outline-of
 /* One chevron that flips instead of a button that swaps glyph AND label -
    the old "⌄" / "⌃ 15 Karten" swap changed the control's width and type
    every time it was pressed. */
-.handToggle .icon { transition: transform 0.22s var(--ease); }
+.handToggle .icon { transition: transform 0.22s var(--ease-ui); }
 #handWrapper.handCollapsed .handToggle .icon { transform: rotate(180deg); }
 #handWrapper.handCollapsed #hand { display: none; }
 #handWrapper.handCollapsed {
@@ -3525,7 +3592,7 @@ html[data-uiscale="xlarge"] .card-compact { width: 40px; height: 57px; min-width
   font-size: var(--fs-label); font-weight: 700;
 }
 .khMore summary::-webkit-details-marker { display: none; }
-.khMoreChevron { width: 1em; height: 1em; color: var(--text-muted); transition: transform 0.2s var(--ease); }
+.khMoreChevron { width: 1em; height: 1em; color: var(--text-muted); transition: transform 0.2s var(--ease-ui); }
 .khMore[open] .khMoreChevron { transform: rotate(180deg); }
 .khMore .pgRules { margin: 0 0 8px; }
 .khRules p { margin: 0 0 6px; }
@@ -4058,7 +4125,7 @@ input:disabled { opacity: 0.65; }
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: none; border-radius: 50%;
   font-size: 1.2rem; line-height: 1; cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s var(--ease);
+  transition: background 0.15s ease, transform 0.15s var(--ease-ui);
 }
 .resultEmoteBar .emoteChoice:active {
   background: rgba(0, 0, 0, 0.08);
@@ -4153,12 +4220,11 @@ input:disabled { opacity: 0.65; }
   margin-right: calc(10px + var(--safe-right));
   padding: 10px 12px 6px;
   background: linear-gradient(var(--glass), var(--glass)), var(--bg);
-  border: 1px solid var(--glass-border);
-  border-left: 4px solid var(--coach);
+  border: 1px solid color-mix(in srgb, var(--coach) 60%, transparent);
   border-radius: var(--r-md);
   box-shadow: var(--shadow-2);
   color: var(--text);
-  animation: coachIn 0.25s var(--ease);
+  animation: coachIn 0.25s var(--ease-ui);
   flex: 0 0 auto;
 }
 .coachCard.hidden { display: none; }
@@ -4228,8 +4294,7 @@ input:disabled { opacity: 0.65; }
   display: flex; gap: 10px; align-items: flex-start;
   margin: 0 0 12px; padding: 10px 12px;
   border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--card-ink) 5%, transparent);
-  border-left: 4px solid color-mix(in srgb, var(--card-ink) 80%, transparent);
+  background: color-mix(in srgb, var(--card-ink) 8%, transparent);
   color: var(--card-ink); text-align: left;
   font-size: var(--fs-label); line-height: 1.4;
 }
@@ -4626,7 +4691,7 @@ input:disabled { opacity: 0.65; }
   color: var(--text-muted);
 }
 /* Same chevron as "Mehr" and the daily tasks instead of a text triangle. */
-.seoChevron { flex: 0 0 auto; transition: transform 0.2s var(--ease); }
+.seoChevron { flex: 0 0 auto; transition: transform 0.2s var(--ease-ui); }
 .seoIntro details[open] .seoChevron { transform: rotate(180deg); }
 .seoIntroBody { padding: 6px 2px 4px; }
 .seoIntroBody h3 {
@@ -4903,7 +4968,7 @@ input:disabled { opacity: 0.65; }
   font-size: var(--fs-label); font-weight: 700;
 }
 .resultMore summary::-webkit-details-marker { display: none; }
-.resultMore summary .icon { transition: transform 0.2s var(--ease); }
+.resultMore summary .icon { transition: transform 0.2s var(--ease-ui); }
 .resultMore[open] summary .icon { transform: rotate(180deg); }
 .resultMoreBody { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
 
@@ -4923,7 +4988,7 @@ input:disabled { opacity: 0.65; }
   min-height: 52px; padding: 8px 12px; margin: 0;
   border: 1px solid var(--glass-border); border-radius: var(--r-md);
   background: var(--glass); color: var(--text); font: inherit; text-align: left; cursor: pointer;
-  transition: transform 0.15s var(--ease), background 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.2s ease;
 }
 .todayTile:active { transform: scale(0.97); background: var(--glass-strong); }
 .todayTile > .icon { width: 1.5em; height: 1.5em; grid-row: 1 / 3; }
@@ -4973,7 +5038,7 @@ input:disabled { opacity: 0.65; }
 .questsSection summary::-webkit-details-marker { display: none; }
 .questsTitle { flex-shrink: 0; font-size: var(--fs-label); font-weight: 700; color: var(--text); }
 .questsSummary { flex: 1; min-width: 0; text-align: right; font-size: var(--fs-label); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.questsChevron { width: 1em; height: 1em; flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s var(--ease); }
+.questsChevron { width: 1em; height: 1em; flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s var(--ease-ui); }
 .questsSection[open] .questsChevron { transform: rotate(180deg); }
 /* Stammtisch */
 /* Joined tables: one full row each, the name never cut by a tile. */
@@ -5143,7 +5208,7 @@ input:disabled { opacity: 0.65; }
 .yrSlide {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
   gap: 8px; padding: 30px 22px 24px; text-align: left;
-  animation: yrIn 0.35s var(--ease);
+  animation: yrIn 0.35s var(--ease-ui);
 }
 @keyframes yrIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 .yrSlide[data-tone="night"] { background: radial-gradient(120% 90% at 85% 0%, #4c5fa8 0%, #1f2a55 48%, #11162e 100%); }
@@ -5562,7 +5627,7 @@ html[data-cardback="easter"] .card.back,
 .levelUpRank { margin: 0 0 10px; font-weight: 600; color: var(--text-muted); }
 .levelUpRank.isNew { color: var(--card-ink); }
 .levelUpBar { height: 10px; border-radius: 999px; background: rgba(0,0,0,0.1); overflow: hidden; margin: 0 auto; max-width: 280px; }
-.levelUpBar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 1.1s var(--ease); }
+.levelUpBar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 1.1s var(--ease-ui); }
 .levelUpXp { margin: 6px 0 8px; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); }
 .levelUpRewards { text-align: left; margin: 0 auto 12px; max-width: 300px; }
 .levelUpRewards h3 { font-size: var(--fs-label); color: var(--text-muted); margin: 8px 0 4px; }
@@ -5774,6 +5839,7 @@ body[data-occasion="halloween"] .heroCat .catWhisker { stroke: #c9c2d6; }
 /* Darker reads nowhere on the near-black felts: a tint, each theme at ~85 % of its budget with the pumpkin. */
 #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 10%, transparent); }
 [data-theme="night"] #table, [data-theme="bordeaux"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 9%, transparent); }
+[data-theme="cloth"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 10.6%, transparent); }
 [data-theme="felt"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 11%, transparent); }
 [data-theme="love"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 12.5%, transparent); }
 [data-theme="kitchen"] #table { --mark-ink: rgb(255 252 244 / 0.45); }
@@ -5810,6 +5876,7 @@ body[data-occasion="halloween"] .heroCat .catWhisker { stroke: #c9c2d6; }
    (docs/developer/table-light.md). --turn-light-a: each theme at 70-90 % of its contrast budget. */
 #table { --turn-light-c: 41 47 74; --turn-light-a: 0.8; }
 [data-theme="night"] #table { --turn-light-c: 22 25 90; --turn-light-a: 0.47; }
+[data-theme="cloth"] #table { --turn-light-c: 40 84 124; --turn-light-a: 0.4; }
 [data-theme="felt"] #table { --turn-light-c: 8 86 0; --turn-light-a: 0.5; }
 [data-theme="love"] #table { --turn-light-c: 108 0 145; --turn-light-a: 0.17; } /* the pink header on the own melds has least to spare */
 [data-theme="bordeaux"] #table { --turn-light-c: 137 31 68; --turn-light-a: 0.41; }
@@ -6259,7 +6326,7 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
 .settingsCheckbox::after, .ruleSwitch::after {
   content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px;
   border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  transition: transform .18s var(--ease);
+  transition: transform .18s var(--ease-ui);
 }
 .settingsCheckbox:checked, .ruleSwitch:checked { background: var(--accent); }
 .settingsCheckbox:checked::after, .ruleSwitch:checked::after { transform: translateX(20px); }
@@ -6322,13 +6389,13 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
   background: var(--glass); border: 1px solid var(--glass-border);
   color: var(--text);
   font-size: var(--fs-body); font-weight: 700;
-  transition: transform 0.15s var(--ease), background 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.2s ease;
 }
 .identityAvatarBtn, .identityNameBtn {
   display: inline-flex; align-items: center; gap: 8px;
   min-height: var(--tap-min); border: 0; background: transparent;
   color: inherit; font: inherit; border-radius: var(--r-pill);
-  transition: transform 0.15s var(--ease), background 0.2s ease;
+  transition: transform 0.15s var(--ease-ui), background 0.2s ease;
 }
 .identityAvatarBtn { justify-content: center; gap: 4px; min-width: var(--tap-min); padding: 3px 8px 3px 3px; }
 .identityStreak {
@@ -6421,7 +6488,7 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
   background: var(--glass-strong); border: 1px solid var(--glass-border);
   color: var(--text);
   font-size: var(--fs-hint); font-weight: 700;
-  transition: transform 0.15s var(--ease);
+  transition: transform 0.15s var(--ease-ui);
 }
 .seatDiff:active { transform: scale(0.94); }
 .seatDiff .lvlSlot { --lvl-h: 11px; }
@@ -6833,7 +6900,9 @@ label.prefRow, button.prefRow, .prefRow label { cursor: pointer; }
     display: flex; flex-direction: column; gap: 10px;
   }
   #lobby:not(.inSession) .lobbyDaily > .todaySection { margin-top: 0; }
-  #lobby:not(.inSession) > .seoIntro { grid-column: 1 / -1; margin: 8px auto; }
+  /* Below both columns and as wide as them: their edges line up. */
+  #lobby:not(.inSession) > :is(.lobbyFooterLinks, .seoIntro) { grid-column: 1 / -1; justify-self: center; max-width: none; }
+  #lobby:not(.inSession) > .seoIntro { margin: 8px 0; }
 }
 
 /* Desktop start screen: full window width (the capped .screen showed its own
