@@ -41,7 +41,7 @@ fallback, like `game/GameDay.js`.
 
 Per theme the section sets a small light budget. Dark themes: the room is
 ×0.88 in the evening and ×0.70 at night, the lamp brings the middle back to day
-lightness (bordeaux +1 %), warm; at night it is smaller and
+lightness (graphite +3 %, bordeaux +1 %), warm; at night it is smaller and
 ×0.865. The kitchen (dark ink on light wood) never gets darker: its glow and
 vignette stay, the lamp lifts the middle by 3 %, and only there a window band
 lights the top in the morning.
@@ -72,7 +72,7 @@ lights the top in the morning.
 
 ## Table material
 
-The default theme "Spieltisch" is blue cloth in a wooden frame (`style.css`,
+The theme "Blaues Tuch" (`cloth`) is blue cloth in a wooden frame (`style.css`,
 section TABLE MATERIAL): a cloth tile replaces the grain on the table and lies
 on the start screen, a wood tile is the ground of the top bar and the hand tray
 (no backdrop blur there). `scripts/render-materials.js` prerenders both tiles

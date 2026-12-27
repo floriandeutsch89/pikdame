@@ -916,7 +916,7 @@ async function fanOut() {
           localStorage.setItem('pikdame_player_name', me);
           if (uiLang) localStorage.setItem('pikdame_lang', uiLang); // --lang en
           if (uiScale) localStorage.setItem('pikdame_ui_scale', uiScale); // --ui-scale large|xlarge
-          if (theme) localStorage.setItem('pikdame_theme', theme); // --theme table|night|felt|love|bordeaux|kitchen
+          if (theme) localStorage.setItem('pikdame_theme', theme); // --theme table|night|felt|cloth|love|bordeaux|kitchen
           localStorage.setItem('pikdame_splash_device', '1'); // skip the studio intro
           sessionStorage.setItem('pikdame_splash_seen', '1');
           // --stammtische 3: the most the start screen lists (its tallest form).

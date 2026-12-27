@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Renders the "Spieltisch" theme's material tiles (public/materials/*.webp) from SVG noise.
+/** Renders the "Blaues Tuch" theme's material tiles (public/materials/*.webp) from SVG noise.
  *  Prerendered: at 3x a phone would compute these filters on the main thread at every start.
  *    node scripts/render-materials.js [outDir]      needs Playwright's Chromium, only when a tile changes */
 const fs = require('fs');

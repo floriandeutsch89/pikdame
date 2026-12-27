@@ -309,7 +309,7 @@ test('settings sheet: four groups (plus "Dieser Tisch" at the table), language i
     ['Allgemein', ['versionBtn', 'studioLogoSelect', 'debugCheckbox']],
   ]);
   assert.ok(doc.getElementById('tableOptions').classList.contains('hidden'), '"Dieser Tisch" only at the table');
-  assert.equal(sheet.querySelectorAll('.prefSwatches .themeBtn').length, 6, 'the theme swatches live under Darstellung');
+  assert.equal(sheet.querySelectorAll('.prefSwatches .themeBtn').length, 7, 'the theme swatches live under Darstellung');
   assert.equal(sheet.querySelectorAll('.prefNote').length, 1, 'the device note is said once');
   assert.equal(doc.getElementById('themeNameValue').textContent, 'Spieltisch', 'the active theme is named');
 

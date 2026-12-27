@@ -60,7 +60,7 @@ const WHITE = parse('#ffffff');
 const GREY_TRACK = parse('rgba(0, 0, 0, 0.06)'); // tabs, tinted rows, field fills
 
 test('theme contrast: every theme is parsed', () => {
-  assert.deepEqual(THEMES.sort(), ['bordeaux', 'felt', 'kitchen', 'love', 'night', 'table']);
+  assert.deepEqual(THEMES.sort(), ['bordeaux', 'cloth', 'felt', 'kitchen', 'love', 'night', 'table']);
 });
 
 for (const theme of THEMES) {

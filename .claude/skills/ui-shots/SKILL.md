@@ -68,7 +68,7 @@ node .claude/skills/ui-shots/scripts/ui-shots.js --out <dir> \
   `SHOTS_ROOT=<main>` the same scenario gives the "before". Alternate main and
   branch several times on a quiet machine: the times vary by half between runs
   when other sessions work, the counts hardly.
-- **Themes:** `--theme table|night|felt|love|bordeaux|kitchen`. `kitchen` is
+- **Themes:** `--theme table|night|felt|cloth|love|bordeaux|kitchen`. `kitchen` is
   the light one; check it whenever a colour or a translucent white changes.
 - **Table light:** the table's light follows the Berlin clock
   (`public/table-light.js`). Shots pin it to noon, the look without the light,

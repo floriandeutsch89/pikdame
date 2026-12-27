@@ -464,7 +464,7 @@ test('cleanup: the band is gone after a few seconds; reduced motion gets a still
 function themePapers() {
   const css = fs.readFileSync(path.join(pub, 'style.css'), 'utf8');
   const papers = [...css.matchAll(/\[data-theme="([a-z]+)"\] \{[^}]*?--card-bg: (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]);
-  assert.equal(papers.length, 6, 'the dialog paper of every theme');
+  assert.equal(papers.length, 7, 'the dialog paper of every theme');
   return papers;
 }
 

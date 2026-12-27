@@ -1,10 +1,12 @@
 /* =========================================================================
    Pik Dame — UI 2.0
-   Game-night look: native SF Pro stack, glass panels, large radii, soft
-   shadows. Default theme "Spieltisch": cloth in a wooden frame (TABLE
-   MATERIAL), the lit pool behind the piles and the card tray below.
-   Six themes as custom properties (data-theme); cards stay light "paper".
-   No foreign host: icons are an inline sprite, the one display font is self-hosted (public/fonts/README.md).
+   Moderne Spieleabend-Optik statt 90er-Casino: nativer SF-Pro-Stack,
+   Glas-Panels (backdrop-filter), große Radien, weiche mehrstufige
+   Schatten, satte Verläufe mit Licht-Vignette. Signature: der beleuchtete
+   "Tisch-Spot" hinter den Stapeln + das Karten-Tray unten.
+   Sieben Stimmungen über CSS Custom Properties (data-theme), Karten bleiben
+   immer helles "Papier". No foreign host: icons are an inline sprite, the
+   one display font is self-hosted (public/fonts/README.md).
    ========================================================================= */
 
 /* Display face for wordmark, titles and big scores; body text stays on the
@@ -29,39 +31,40 @@
 
 :root,
 [data-theme="table"] {
-  /* Blue cloth in a wooden frame (section TABLE MATERIAL), ivory ink, brass accent. */
-  --bg: #173048;
-  --bg-deep: #0c1b2a;
-  --bg-glow: #1e3e5c;
-  --glass: rgba(255,236,210,0.06);
-  --glass-strong: rgba(255,236,210,0.11);
-  --glass-border: rgba(255,236,210,0.16);
-  --accent: #f0bd78;
-  --accent-2: #d1954a;
-  --accent-ink: #2b1804;
-  --accent-soft: rgba(240,189,120,0.22);
-  /* Draw marker, never the selection colour: cyan next to the brass. Default here, not in the
-     later :root block: that one has the same specificity and beat felt's override. */
-  --drawn: #5ad1ff;
-  --text: #f7eedd;
+  /* "Studio": modernes, neutrales Graphit mit frischem Teal-Akzent -
+     bewusst kein Filz-Grün/Casino-Gold mehr. */
+  --bg: #101318;
+  --bg-deep: #0a0c10;
+  --bg-glow: #1c2530;
+  --glass: rgba(255,255,255,0.06);
+  --glass-strong: rgba(255,255,255,0.11);
+  --glass-border: rgba(255,255,255,0.13);
+  --accent: #2fd6b0;
+  --accent-2: #14b394;
+  --accent-ink: #03241b;
+  --accent-soft: rgba(47,214,176,0.2);
+  /* Draw marker, never the selection colour. Default here, not in the later :root
+     block: that one has the same specificity and beat felt's override. */
+  --drawn: #ffc53d;
+  --text: #f2f5f7;
   /* Muted text: 4.5:1 on the felt, its glass and the pills on it (test/theme-cascade).
      Each theme tunes only the alpha of its own tint. */
-  --text-muted: rgba(244,232,212,0.84);
-  --danger: #ffaaa4;
-  --success: #7ddc9c;
+  --text-muted: rgba(226,234,238,0.71);
+  --danger: #ff7d7d;
+  --success: #43dd9a;
   /* Ink for text and controls on the light dialog paper (test/theme-contrast). */
-  --paper-accent: #85580f;
-  --paper-success: #00774b;
-  --paper-danger: #a83e41;
-  --paper-mod: #c2255f; /* Kartenhaus floors 11-20: red edge, CVD-distinct from the accent */
+  --paper-accent: #007b5d;
+  --paper-success: #007c46;
+  --paper-danger: #b94548;
+  --paper-mod: #c0281e; /* Kartenhaus floors 11-20: red edge, CVD-distinct from the accent */
   --danger-ink: #2a0a0a;
-  --card-bg: #fcf8ee;
-  --card-ink: #241c16;
-  --card-border: rgba(60,40,20,0.18);
-  --suit-red: #c9303f;
-  --suit-black: #241f1c;
+  --card-bg: #fcfdfd;
+  --card-ink: #1a1e24;
+  --card-border: rgba(26,30,36,0.15);
+  --suit-red: #e0455a;
+  --suit-black: #21262d;
   --joker: #8b5cf6;
-  --spot: rgba(240,200,150,0.08);
+  --spot: rgba(47, 214, 176, 0.12);
   --shadow-1: 0 1px 2px rgba(0,0,0,0.3);
   --shadow-2: 0 4px 16px rgba(0,0,0,0.38);
   --shadow-3: 0 12px 40px rgba(0,0,0,0.5);
@@ -75,7 +78,6 @@
   --glass-strong: rgba(255,255,255,0.1);
   --glass-border: rgba(255,255,255,0.12);
   --accent: #8f90f8;
-  --drawn: #ffc53d;
   --accent-2: #6e6ee8;
   --accent-ink: #0c0c2a;
   --accent-soft: rgba(143,144,248,0.22);
@@ -134,6 +136,43 @@
   --shadow-3: 0 14px 44px rgba(0,0,0,0.55);
 }
 
+[data-theme="cloth"] {
+  /* Blue cloth in a wooden frame (section TABLE MATERIAL), ivory ink, brass accent. */
+  --bg: #173048;
+  --bg-deep: #0c1b2a;
+  --bg-glow: #1e3e5c;
+  --glass: rgba(255,236,210,0.06);
+  --glass-strong: rgba(255,236,210,0.11);
+  --glass-border: rgba(255,236,210,0.16);
+  --accent: #f0bd78;
+  --accent-2: #d1954a;
+  --accent-ink: #2b1804;
+  --accent-soft: rgba(240,189,120,0.22);
+  --drawn: #5ad1ff; /* brass accent - the draw marker goes cyan, as in felt */
+  --text: #f7eedd;
+  /* Muted text: 4.5:1 on the felt, its glass and the pills on it (test/theme-cascade).
+     Each theme tunes only the alpha of its own tint. */
+  --text-muted: rgba(244,232,212,0.84);
+  --danger: #ffaaa4;
+  --success: #7ddc9c;
+  /* Ink for text and controls on the light dialog paper (test/theme-contrast). */
+  --paper-accent: #85580f;
+  --paper-success: #00774b;
+  --paper-danger: #a83e41;
+  --paper-mod: #c2255f; /* Kartenhaus floors 11-20: red edge, CVD-distinct from the accent */
+  --danger-ink: #2a0a0a;
+  --card-bg: #fcf8ee;
+  --card-ink: #241c16;
+  --card-border: rgba(60,40,20,0.18);
+  --suit-red: #c9303f;
+  --suit-black: #241f1c;
+  --joker: #8b5cf6;
+  --spot: rgba(240,200,150,0.08);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-2: 0 4px 16px rgba(0,0,0,0.38);
+  --shadow-3: 0 12px 40px rgba(0,0,0,0.5);
+}
+
 [data-theme="love"] {
   --bg: #3a0f24;
   --bg-deep: #260817;
@@ -142,7 +181,6 @@
   --glass-strong: rgba(255,255,255,0.13);
   --glass-border: rgba(255,255,255,0.16);
   --accent: #f97fb2;
-  --drawn: #ffc53d;
   --accent-2: #e75b96;
   --accent-ink: #37081e;
   --accent-soft: rgba(249,127,178,0.24);
@@ -398,10 +436,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 2px solid rgba(255,255,255,0.25);
   transition: transform 0.2s var(--ease-ui), border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.themeBtn[data-theme-choice="table"] { background: linear-gradient(145deg, #24486a 55%, #402819 55%); border-color: rgba(240,189,120,0.55); }
+.themeBtn[data-theme-choice="table"] { background: linear-gradient(145deg, #1c2530, #0a0c10); border-color: rgba(47,214,176,0.5); }
 .themeBtn[data-theme-choice="night"] { background: linear-gradient(145deg, #2a3160, #0a0c16); }
 .themeBtn[data-theme-choice="love"]  { background: linear-gradient(145deg, #a2325f, #3a0f24); }
 .themeBtn[data-theme-choice="felt"]  { background: linear-gradient(145deg, #1a5236, #071e14); border-color: rgba(233,200,106,0.55); }
+.themeBtn[data-theme-choice="cloth"] { background: linear-gradient(145deg, #24486a 55%, #402819 55%); border-color: rgba(240,189,120,0.55); }
 .themeBtn.active {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -788,30 +827,30 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* ============================ TABLE MATERIAL ============================
-   "Spieltisch": cloth under the cards, the top bar and the hand tray as its wooden rails.
+   "Blaues Tuch": cloth under the cards, the top bar and the hand tray as its wooden rails.
    Prerendered tiles (scripts/render-materials.js); --rail is the wood's lightest tone, the
    ground its text is checked on (test/theme-material.test.js). */
-[data-theme="table"] { --rail: #4a3122; }
-[data-theme="table"] #table::after {
+[data-theme="cloth"] { --rail: #4a3122; }
+[data-theme="cloth"] #table::after {
   background-image: url('materials/cloth.webp'); background-size: 192px 192px;
   opacity: 1; mix-blend-mode: normal;
 }
-[data-theme="table"] #lobby {
+[data-theme="cloth"] #lobby {
   background:
     url('materials/cloth.webp') 0 0 / 192px 192px,
     radial-gradient(120% 55% at 50% -8%, var(--bg-glow) 0%, transparent 62%),
     radial-gradient(100% 45% at 50% 108%, var(--bg-deep) 0%, transparent 55%),
     var(--bg);
 }
-[data-theme="table"] :is(#topBar, #handWrapper) {
+[data-theme="cloth"] :is(#topBar, #handWrapper) {
   background: var(--rail) url('materials/rail-wood.webp') 0 0 / 720px 240px;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-[data-theme="table"] #topBar {
+[data-theme="cloth"] #topBar {
   border-bottom-color: #160c06;
   box-shadow: inset 0 -1px 0 rgba(255, 214, 160, 0.16), 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-[data-theme="table"] #handWrapper {
+[data-theme="cloth"] #handWrapper {
   border-top-color: #160c06;
   box-shadow: inset 0 1px 0 rgba(255, 214, 160, 0.18), 0 -6px 18px rgba(0, 0, 0, 0.35);
 }
@@ -833,9 +872,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
    otherwise the day look stays, shadows included. */
 @supports (color: oklab(from #000 calc(l * 1) calc(a + 0.01) calc(b - 0.01))) and (background-image: radial-gradient(in srgb, #000, #fff)) {
   #table {
-    /* Light budget of the blue cloth; the other themes below. Dark themes
+    /* Light budget of the dark graphite; the other themes below. Dark themes
        never get lighter under text: mornings are cooler, not brighter. */
-    --lamp-l: 0;  /* the lamp's lift over the day felt: the marks already use the headroom */
+    --lamp-l: 0.03;  /* the lamp's lift over the day felt (text-contrast headroom) */
     --lamp-night: 0; /* 1: the lamp keeps that lift at night */
     --lift: 0;       /* morning lightness */
     --warm-a: 0.012; --warm-b: 0.032; --warm-n: 0.5;
@@ -880,7 +919,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       radial-gradient(140% 100% at 50% 45%, transparent var(--room-in), var(--room-ink) 100%),
       var(--felt);
   }
-  [data-theme="table"] #table { --warm-a: 0; --warm-b: 0.006; --desat-n: 0; --cool-l: -0.012; } /* a warmer lamp turns the blue cloth grey */
+  [data-theme="cloth"] #table { --lamp-l: 0; --warm-a: 0; --warm-b: 0.006; --desat-n: 0; --cool-l: -0.012; } /* a warmer lamp turns the blue cloth grey */
   [data-theme="night"] #table { --lamp-l: 0; --warm-b: 0.010; --cool-l: -0.008; } /* lamp light turns the indigo violet, not brown */
   [data-theme="felt"] #table { --lamp-l: 0; --warm-a: 0.004; --warm-b: 0.028; --cool-a: -0.004; --cool-b: -0.016; --cool-l: -0.012; }
   /* Red felts cool towards blue only: pulling them towards green lifted the luminance. */
@@ -5620,7 +5659,6 @@ html[data-cardback="easter"] .card.back,
   --glass-border: rgba(90, 60, 25, 0.16);
   --line: rgba(90, 60, 25, 0.2);
   --accent: #b0552a;
-  --drawn: #ffc53d;
   --accent-2: #8a6a2e;
   --accent-ink: #fff6ea;
   --coach: #2b2118; /* the light spotlight vanishes on light wood */
@@ -5798,9 +5836,10 @@ body[data-occasion="halloween"] .heroCat .catWhisker { stroke: #c9c2d6; }
 #table[data-mark="gem"], .markSwatch[data-mark="gem"] { --table-mark: url('marks/gem-table.svg'); --mark-tint: rgb(120 210 245 / 0.67); }
 #table[data-mark="queen"], .markSwatch[data-mark="queen"] { --table-mark: url('marks/queen-table.svg'); --mark-tint: rgb(183 166 255 / 0.8); }
 #table[data-mark="cardhouse"], .markSwatch[data-mark="cardhouse"] { --table-mark: url('marks/cardhouse-table.svg'); --mark-tint: #6890ff; }
-/* Darker reads nowhere on the dark felts: a tint, each theme at ~85 % of its budget with the pumpkin. */
-#table { --mark-ink: color-mix(in srgb, var(--mark-tint) 10.6%, transparent); }
+/* Darker reads nowhere on the near-black felts: a tint, each theme at ~85 % of its budget with the pumpkin. */
+#table { --mark-ink: color-mix(in srgb, var(--mark-tint) 10%, transparent); }
 [data-theme="night"] #table, [data-theme="bordeaux"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 9%, transparent); }
+[data-theme="cloth"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 10.6%, transparent); }
 [data-theme="felt"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 11%, transparent); }
 [data-theme="love"] #table { --mark-ink: color-mix(in srgb, var(--mark-tint) 12.5%, transparent); }
 [data-theme="kitchen"] #table { --mark-ink: rgb(255 252 244 / 0.45); }
@@ -5835,8 +5874,9 @@ body[data-occasion="halloween"] .heroCat .catWhisker { stroke: #c9c2d6; }
    and no text over it drops below the table's noon minimum (test/turn-light.test.js). Cheap by
    design: only transform and opacity change, no blend mode, no filter, nothing loops
    (docs/developer/table-light.md). --turn-light-a: each theme at 70-90 % of its contrast budget. */
-#table { --turn-light-c: 40 84 124; --turn-light-a: 0.4; }
+#table { --turn-light-c: 41 47 74; --turn-light-a: 0.8; }
 [data-theme="night"] #table { --turn-light-c: 22 25 90; --turn-light-a: 0.47; }
+[data-theme="cloth"] #table { --turn-light-c: 40 84 124; --turn-light-a: 0.4; }
 [data-theme="felt"] #table { --turn-light-c: 8 86 0; --turn-light-a: 0.5; }
 [data-theme="love"] #table { --turn-light-c: 108 0 145; --turn-light-a: 0.17; } /* the pink header on the own melds has least to spare */
 [data-theme="bordeaux"] #table { --turn-light-c: 137 31 68; --turn-light-a: 0.41; }
