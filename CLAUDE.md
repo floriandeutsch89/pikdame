@@ -271,7 +271,8 @@ Negativ-Effekt → nicht ausliefern, als „investigated, not shipped“ notiere
      `git ls-remote origin <branch>` == `git rev-parse HEAD`.
    - **Nur eigene Dateien stagen, nie `git add -A`:** Trainingsläufe des
      Nutzers schreiben in `data/`, `models/`, `python/`.
-   - Commits/cherry-picks/Merges immer mit `-c user.email=… -c user.name=…`
+   - Commits/cherry-picks/Merges immer mit `-c user.email=70909123+floriandeutsch89@users.noreply.github.com -c user.name=…`:
+     Repo ist öffentlich, nie eine private Adresse (auch nicht in Trailern; einmal 412 Commits auf main)
      (ein konfliktfreier `git merge` committet sofort).
 5. Vor Commits `rm -f data/*.json data/crash.log`. Secrets nie
    ins Repo (nur `*.example`; `npm run secrets:check`, CI `secret-scan`).

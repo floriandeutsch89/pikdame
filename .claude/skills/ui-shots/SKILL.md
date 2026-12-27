@@ -320,7 +320,7 @@ git fetch origin pr-screenshots
 git worktree add /tmp/prshots origin/pr-screenshots
 cd /tmp/prshots && git checkout -B pr-screenshots origin/pr-screenshots
 mkdir -p <topic> && cp <dir>/*.png <topic>/
-git add <topic> && git -c user.email=… -c user.name=… commit -m "screenshots: <topic>"
+git add <topic> && git -c user.email=70909123+floriandeutsch89@users.noreply.github.com -c user.name=… commit -m "screenshots: <topic>"
 git push origin pr-screenshots && git rev-parse HEAD
 cd - && git worktree remove --force /tmp/prshots
 ```
