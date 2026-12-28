@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.155.1] - 2026-12-28
+
+### Changed
+- Abhängigkeiten aktualisiert (automatischer Dependabot-Check): ws 8.23.3→8.23.4
+
 ## [2.155.0] - 2026-12-27
 
 ### Added
