@@ -87,7 +87,7 @@ git status --short           # stage ONLY your files, never `git add -A`
   of your own first (`pgrep -af "node server.js"`): it holds the port, and
   that is not a flaky test. Then check that PostgreSQL is reachable at
   `PIKDAME_TEST_PG_URL`.
-- Commit with `-c user.email=… -c user.name=…` and the attribution lines.
+- Commit with `-c user.email=70909123+floriandeutsch89@users.noreply.github.com -c user.name=…` (public repo, never a private address) and the attribution lines.
 - After the push: `git ls-remote origin <branch>` must equal `git rev-parse HEAD`.
 - Moved or rewrote code with `\uXXXX` escapes or HTML entities? Check them in
   `git diff`: the write tools once turned them into literal characters. New
