@@ -390,7 +390,7 @@ setTimeout(() => {
     {
       const ghosts = [...window.document.querySelectorAll('#melds .jokerGhost')].map((g) => g.textContent);
       if (ghosts.length !== 3) errors.push(`expected 3 ghost labels (J, 2, A), got ${ghosts.length}`);
-      for (const want of ['J', '2', 'A']) {
+      for (const want of ['B', '2', 'A']) {
         if (!ghosts.some((t) => t.startsWith(want))) errors.push(`ghost label for rank ${want} missing (${ghosts.join(',')})`);
       }
       const handGhost = window.document.querySelector('#hand .jokerGhost');

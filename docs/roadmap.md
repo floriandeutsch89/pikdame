@@ -19,7 +19,8 @@ built when they are useful and when there is time.
   try — the bar is a statistically significant win, not a good story.
 - **ONNX bot as a first-class option.** Training is documented; making a trained
   policy easy to enable in the standard image is the missing piece.
-- **Accessibility.** Keyboard play, screen-reader labels, and honouring
+- **Accessibility.** The table can be played by keyboard and names its cards to
+  screen readers. Still open: focus handling in every sheet, and honouring
   `prefers-reduced-motion` more thoroughly than today.
 
 ## Considered, not committed

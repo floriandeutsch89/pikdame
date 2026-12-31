@@ -850,7 +850,7 @@
           <span class="handMeta"><span id="handCount" class="handCount" title="Karten auf deiner Hand">–</span><span id="myScore" class="handScore" title="Deine Gesamtpunkte">–</span><span id="roundInfo" class="handRoundInfo"></span></span>
           <button id="sortToggleBtn" class="sortToggle tapExpand" title="Sortierung umschalten">♠♥ Farbe</button>
         </div>
-        <div id="hand"></div>
+        <div id="hand" role="listbox" aria-multiselectable="true" aria-label="Deine Handkarten"></div>
       </div>
     </section>
 
@@ -1342,6 +1342,12 @@
                 <span class="prefValue" id="tableMarkValue"></span>
                 <svg class="icon prefChevron" aria-hidden="true"><use href="#i-chevron"/></svg>
               </button>
+              <!-- German only (client.js updateRanksSetting): off, the cards show J and Q. -->
+              <label id="germanRanksItem" class="prefRow" for="germanRanksCheckbox">
+                <svg class="icon prefIcon" aria-hidden="true"><use href="#i-crown"/></svg>
+                <span class="prefText"><span class="prefLabel">Deutsche Kartenwerte</span><span class="prefSub">B und D statt J und Q</span></span>
+                <input type="checkbox" id="germanRanksCheckbox" class="settingsCheckbox" />
+              </label>
               <!-- Only where the browser has the Fullscreen API (not iPhone Safari): client.js. -->
               <label id="fullscreenItem" class="prefRow hidden" for="fullscreenCheckbox">
                 <svg class="icon prefIcon" aria-hidden="true"><use href="#i-fullscreen"/></svg>

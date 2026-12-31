@@ -193,7 +193,7 @@ test('crowned: the Queen of Spades on top, the detail names the next stars to co
   const apex = floorEl(t, 21);
   assert.ok(apex.classList.contains('built'));
   assert.ok(apex.querySelector('.khQueen'), 'the Queen of Spades card');
-  assert.match(apex.querySelector('.khQueen').textContent, /Q♠/);
+  assert.match(apex.querySelector('.khQueen').textContent, /D♠/);
   assert.strictEqual(t.doc.querySelectorAll('#towerHouse .khFloor.next').length, 0, 'nothing left to unlock');
   const detail = t.doc.getElementById('towerDetail');
   assert.strictEqual(detail.querySelector('.khDTitle').textContent, 'Gekrönt!');
@@ -395,7 +395,7 @@ test('floor cards: crowned - all twenty stand, the Queen of Spades on top, plate
   }
   const apex = floorEl(t, 21);
   assert.ok(apex.classList.contains('built'));
-  assert.match(apex.querySelector('.khQueen').textContent, /Q♠/);
+  assert.match(apex.querySelector('.khQueen').textContent, /D♠/);
   assert.ok(apex.querySelector('.khPlate'), 'the queen stands on a plate');
   assert.strictEqual(t.doc.querySelectorAll('#towerHouse svg > .khPlate').length, 6, 'three, two and one upper tents');
   assert.strictEqual(t.doc.querySelector('#towerHouse svg').getAttribute('aria-label'),
