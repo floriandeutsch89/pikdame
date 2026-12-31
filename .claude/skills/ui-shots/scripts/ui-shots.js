@@ -25,6 +25,7 @@
 // turns (an engine game turn by turn: an opponent on turn, the turn light mid-glide, then me; --perf <ms>: what the turns cost),
 // table-stammtisch (an engine table at the mock Stammtisch, seen by a guest: Oma Gerda organizes, bots on Mittel),
 // puzzle / puzzle-turn / puzzle-out (one meld laid), puzzle-refused (two melds laid at once: refused), puzzle-solved (3 stars + the tile),
+// puzzle-burst (three stars just earned: the suits bursting out, frozen at --film ms; prints whether the layer goes away),
 // challenge (intro, attempt used),
 // gamelobby (seats + house rules), botdiff (the strength picker), gameover-challenge,
 // settings / settings-aids / settings-music (the start screen's "Optionen" sheet: top / play aids / music),
@@ -1087,6 +1088,28 @@ async function fanOut() {
           await page.click('#puzzleCloseBtn'); await page.waitForTimeout(200);
           await shot('lobby-solved');
           puzzleSolved = false;
+        } else if (sc === 'puzzle-burst') {
+          // The solve with three stars arrives: its burst frozen at --film ms, then its end. The
+          // layer's timer is held off, a slow shot would lose it. Prints whether it is gone after.
+          await page.click('#puzzleBtn'); await page.waitForTimeout(600);
+          for (const t of arg('film', '120,300,500').split(',').map(Number)) {
+            await page.click('#puzzleCloseBtn'); await page.click('#puzzleBtn'); await page.waitForTimeout(400);
+            await page.evaluate(() => { window.__realTimeout = window.setTimeout; window.setTimeout = () => 0; });
+            inject({ type: 'puzzleResult', valid: true, solved: true, points: 60, targetPoints: 60, xp: 0, status: { tries: 1, solved: true, revealed: false, stars: 3 } });
+            await page.waitForSelector('.puzzleBurst', { state: 'attached', timeout: 3000 });
+            await page.evaluate((ms) => {
+              window.setTimeout = window.__realTimeout;
+              document.querySelector('.puzzleBurst').getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = ms; });
+            }, t);
+            await shot(`puzzle-burst-${String(t).padStart(4, '0')}`);
+            await page.evaluate(() => document.querySelector('.puzzleBurst').remove());
+          }
+          await page.click('#puzzleCloseBtn'); await page.click('#puzzleBtn'); await page.waitForTimeout(400);
+          inject({ type: 'puzzleResult', valid: true, solved: true, points: 60, targetPoints: 60, xp: 0, status: { tries: 1, solved: true, revealed: false, stars: 3 } });
+          await page.waitForSelector('.puzzleBurst', { state: 'attached', timeout: 3000 });
+          await page.waitForTimeout(1200);
+          console.log(`puzzle-burst: layers left after its end: ${await page.locator('.puzzleBurst').count()}`);
+          await page.click('#puzzleCloseBtn');
         } else if (sc.startsWith('puzzle')) {
           const refused = sc === 'puzzle-refused'; // two melds selected at once, "Auslegen" is refused
           puzzleKind = sc === 'puzzle' ? null : refused ? 'out' : sc.slice('puzzle-'.length);
