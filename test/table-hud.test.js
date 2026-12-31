@@ -304,7 +304,7 @@ test('settings sheet: four groups (plus "Dieser Tisch" at the table), language i
   assert.deepEqual(groups, [
     ['Dieser Tisch', ['towerPanelBtn', 'tableRulesBtn', 'tableLogBtn']],
     ['Ton', ['soundCheckbox', 'musicLevelSelect', 'musicTrackSelect']],
-    ['Darstellung', ['uiScaleSelect', 'cardbackBtn', 'tableMarkBtn', 'germanRanksCheckbox', 'fullscreenCheckbox', 'chartRevealCheckbox', 'celebrationSelect', 'petSelect']],
+    ['Darstellung', ['uiScaleSelect', 'cardbackBtn', 'tableMarkBtn', 'germanRanksCheckbox', 'fullscreenCheckbox', 'chartRevealCheckbox', 'puzzleBurstCheckbox', 'celebrationSelect', 'petSelect']],
     ['Spielhilfen', ['tutorialHintsCheckbox', 'aidTipsCheckbox', 'aidDiscardCheckbox', 'aidLayOffCheckbox', 'oppMovesCheckbox', 'ownMovesCheckbox', 'turnLightCheckbox', 'bossFxCheckbox', 'petsCheckbox', 'botQuipsCheckbox']],
     ['Allgemein', ['versionBtn', 'studioLogoSelect', 'debugCheckbox']],
   ]);

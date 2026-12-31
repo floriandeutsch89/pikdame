@@ -181,3 +181,42 @@ test('client: possible stars before the solve, earned stars and the run after it
   assert.ok(row().classList.contains('hidden'));
   assert.deepStrictEqual(errors, []);
 });
+
+test('client: three stars on the live day burst once; not for two stars, a reopened day, the archive, a level-up or with the option off', (t) => {
+  const { window, doc, ws, errors } = boot();
+  t.after(() => window.close());
+  const today = '2026-10-20';
+  const hand = ['5', '6', '7'].map((r) => makeStandardCard('H', r, 0));
+  const fresh = { tries: 0, solved: false, revealed: false };
+  const open = (over) => ws.fire('message', { type: 'puzzle', date: today, kind: 'meld', hand, targetPoints: 15, archive: false, today, epoch: '2026-09-26', status: fresh, dayStars: 0, ...over });
+  const solve = (stars, over) => ws.fire('message', { type: 'puzzleResult', date: today, valid: true, solved: true, points: 15, targetPoints: 15, status: { tries: 4 - stars, solved: true, revealed: false, stars }, ...over });
+  const bursts = () => { const n = doc.querySelectorAll('.puzzleBurst').length; doc.querySelectorAll('.puzzleBurst').forEach((b) => b.remove()); return n; };
+  ws.fire('message', { type: 'profiles', players: [], publicMode: false, quests: { date: today, ids: [] } });
+  doc.getElementById('puzzleBtn').click();
+
+  open(); solve(2);
+  assert.strictEqual(bursts(), 0, 'two stars');
+  open({ status: { tries: 1, solved: true, revealed: false, stars: 3 }, dayStars: 3 });
+  assert.strictEqual(bursts(), 0, 'opening a solved day');
+  open(); solve(3);
+  const layer = doc.querySelector('.puzzleBurst');
+  assert.strictEqual(layer.children.length, 12);
+  assert.strictEqual(layer.getAttribute('aria-hidden'), 'true');
+  assert.strictEqual(bursts(), 1);
+  solve(3);
+  assert.strictEqual(bursts(), 0, 'checked again after the solve');
+  open({ date: '2026-10-12', archive: true }); solve(3, { date: '2026-10-12' });
+  assert.strictEqual(bursts(), 0, 'archive');
+  open(); solve(3, { xp: 30, level: { level: 2, total: 100000 } });
+  const levelled = !doc.getElementById('levelUpOverlay').classList.contains('hidden');
+  assert.strictEqual(bursts(), levelled ? 0 : 1, 'a level-up brings its own confetti');
+
+  const box = doc.getElementById('puzzleBurstCheckbox');
+  assert.strictEqual(box.checked, true, 'on by default');
+  box.checked = false;
+  box.dispatchEvent(new window.Event('change'));
+  assert.strictEqual(window.localStorage.getItem('pikdame_puzzle_burst'), 'off');
+  open(); solve(3);
+  assert.strictEqual(bursts(), 0, 'option off');
+  assert.deepStrictEqual(errors, []);
+});

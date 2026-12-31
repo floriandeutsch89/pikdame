@@ -41,6 +41,8 @@ window.I18N_STATIC = {
   'Auftritt und Treffer im Kartenhaus': 'Entrance and hits in the House of Cards',
   'Punkteverlauf zeichnen': 'Draw the score history',
   'Die Linien bauen sich am Spielende auf': 'The lines build up when the match ends',
+  'Rätsel-Konfetti': 'Puzzle confetti',
+  'Bei drei Sternen im Tagesrätsel': 'For three stars in the daily puzzle',
   'Kurze Sätze der Bots, selten': 'Rare short lines from the bots',
   'Vorspann': 'Intro',
   'Antippen überspringt ihn': 'Tap to skip it',

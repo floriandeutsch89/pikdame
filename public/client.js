@@ -7370,6 +7370,43 @@
       row.appendChild(r);
     }
   }
+  // Three stars on the live day: suits burst out of the stars once (the win keeps the big rain).
+  const PUZZLE_BURST_KEY = 'pikdame_puzzle_burst'; // "Rätsel-Konfetti" in "Optionen", per device, default on
+  let puzzleBurstOn = storageGet(PUZZLE_BURST_KEY) !== 'off';
+  const PUZZLE_BURST_MS = 700; // = puzzleBurst in style.css
+  function burstPuzzleStars() {
+    if (!puzzleBurstOn || reducedMotion || el('puzzleOverlay').classList.contains('hidden')) return;
+    const stars = [...el('puzzleStars').querySelectorAll('.icon.on')].map((n) => n.getBoundingClientRect());
+    const layer = document.createElement('div');
+    layer.className = 'puzzleBurst';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 12; i++) {
+      const from = stars[i % stars.length];
+      const angle = ((i * 30 + Math.random() * 20) * Math.PI) / 180;
+      const far = 46 + Math.random() * 34;
+      const piece = document.createElement('i');
+      piece.textContent = '♠♥♣♦'[i % 4];
+      if (i % 2) piece.className = 'red';
+      piece.style.left = `${Math.round(from.left + from.width / 2)}px`;
+      piece.style.top = `${Math.round(from.top + from.height / 2)}px`;
+      piece.style.setProperty('--dx', `${Math.round(Math.cos(angle) * far)}px`);
+      piece.style.setProperty('--dy', `${Math.round(Math.sin(angle) * far)}px`);
+      piece.style.setProperty('--spin', `${Math.round((Math.random() - 0.5) * 240)}deg`);
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), PUZZLE_BURST_MS + 50);
+  }
+  {
+    const box = el('puzzleBurstCheckbox'); // missing in a stale cached page: the setting just waits
+    if (box) {
+      box.checked = puzzleBurstOn;
+      box.addEventListener('change', () => {
+        puzzleBurstOn = box.checked;
+        storageSet(PUZZLE_BURST_KEY, puzzleBurstOn ? 'on' : 'off');
+      });
+    }
+  }
   function openPuzzle() {
     el('puzzleOverlay').classList.remove('hidden');
     loadPuzzle(null);
@@ -7661,6 +7698,8 @@
       return true;
     }
     if (msg.type === 'puzzleResult') {
+      const solvedBefore = !!(puzzleData.status && puzzleData.status.solved);
+      let levelUp = false;
       puzzleData.status = msg.status || puzzleData.status;
       puzzleBadGroup = 0;
       if (!msg.valid) {
@@ -7676,7 +7715,8 @@
         if (msg.level) myProgress = { xp: myProgress ? Math.max(myProgress.xp || 0, (msg.level.total || 0)) : (msg.level.total || 0), level: msg.level };
         if (msg.level && msg.xp) {
           const from = levelFromXpClient((msg.level.total || 0) - msg.xp).level;
-          if (msg.level.level > from) showLevelUp(from, msg.level.level, msg.xp, (msg.level.total || 0) - msg.xp);
+          levelUp = msg.level.level > from;
+          if (levelUp) showLevelUp(from, msg.level.level, msg.xp, (msg.level.total || 0) - msg.xp);
         }
         if (msg.streak) myStreak = msg.streak;
         try { renderQuests(); renderEmoteLocks(); } catch (e) { /* cosmetic */ }
@@ -7693,6 +7733,10 @@
         );
       }
       renderPuzzle();
+      // A level-up covers the stars and brings its own confetti.
+      if (msg.solved && !solvedBefore && !puzzleData.archive && puzzleData.status.stars === 3 && !levelUp) {
+        try { burstPuzzleStars(); } catch (e) { /* cosmetic */ }
+      }
       return true;
     }
     if (msg.type === 'puzzleSolution') {
@@ -13581,7 +13625,7 @@
       ownMoves: raw(OWN_MOVES_KEY), turnLight: raw(TURN_LIGHT_KEY), pets: raw(PETS_KEY), sound: raw(SOUND_KEY),
       music: raw(MUSIC_LEVEL_KEY), theme: raw(THEME_KEY), uiScale: raw(UI_SCALE_KEY), lang: raw(LANG_KEY),
       cardback: raw(CARDBACK_KEY), mark: raw(TABLE_MARK_KEY), sort: raw(SORT_KEY), tips: raw(TIPS_KEY),
-      aidDisc: raw(AID_DISCARD_KEY), aidLay: raw(AID_LAYOFF_KEY), chart: raw(CHART_REVEAL_KEY), splashDev: raw(SPLASH_DEVICE_KEY),
+      aidDisc: raw(AID_DISCARD_KEY), aidLay: raw(AID_LAYOFF_KEY), chart: raw(CHART_REVEAL_KEY), puzBurst: raw(PUZZLE_BURST_KEY), splashDev: raw(SPLASH_DEVICE_KEY),
     };
   }
   /** Everything the view knows, as plain data: the panel's pages and the copied report read it. */

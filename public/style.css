@@ -5188,6 +5188,21 @@ input:disabled { opacity: 0.65; }
 .puzzleStarsRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 2px 8px; margin: -4px 0 8px; font-size: var(--fs-label); font-weight: 600; }
 .puzzleStarsRow.hidden { display: none; }
 .puzzleStarsRow .puzzleStars { font-size: var(--fs-lead); }
+/* Three stars: twelve suits fly out of them once (client.js burstPuzzleStars). On the body, so the
+   sheet neither clips them nor scrolls. */
+.puzzleBurst { position: fixed; inset: 0; width: 0; height: 0; z-index: var(--z-overlay-ui); pointer-events: none; }
+.puzzleBurst i {
+  position: fixed; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  font-style: normal; font-size: 18px; line-height: 20px; text-align: center; color: var(--suit-black);
+  animation: puzzleBurst 0.7s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+.puzzleBurst i.red { color: var(--suit-red); }
+@keyframes puzzleBurst {
+  0% { transform: scale(0.3); opacity: 0; }
+  12% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1); opacity: 0; }
+}
 .puzzleRun { color: var(--text-muted); font-weight: 500; }
 /* On the table the tile's gold, not the paper ink. */
 .ttStatus .puzzleStars { margin-left: 4px; color: color-mix(in srgb, var(--star-fill) 70%, var(--text)); }
