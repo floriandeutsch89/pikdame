@@ -308,6 +308,7 @@ Negativ-Effekt → nicht ausliefern, als „investigated, not shipped“ notiere
   Mocks beantworten `getStammtisch` selbst; gesperrt = Server neu starten.
 - **Server-Log in Tests:** stdout kommt nach der HTTP-Antwort an. Trefferzahl
   vor der Anfrage merken, auf eine NEUE Zeile warten (`lastFromLog(re, after)`).
+  Mehrzeilige Blöcke (Konfig-Bericht) kommen in Stücken: auf die Schlusszeile warten, nie auf die Kopfzeile (#683).
 - **Fire-and-forget-Writes** (Admin-Audit, PlayEvents) landen nach der Antwort:
   im Test auf die Zeile warten (`waitFor`), nie sofort zählen. Timer-Callbacks
   nie per `Date.now()` nachprüfen, sie feuern bis ~1 ms früher (#529).

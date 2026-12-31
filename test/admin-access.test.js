@@ -75,8 +75,9 @@ async function startServer(t, databaseUrl, env = {}) {
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
   await waitFor(async () => { try { return (await call(port, 'GET', '/healthz')).status === 200; } catch (e) { return false; } }, 'server up', 15000);
-  // PIKDAME_ADMINS is applied right after the start, the report follows it.
-  await waitFor(() => /\[config\] Konfiguration:/.test(out.log), 'config report');
+  // PIKDAME_ADMINS is applied right after the start, the report follows it. Its lines may arrive
+  // in several chunks: wait for the closing one, not the heading.
+  await waitFor(() => /\[config\] (\d+ Punkt\(e\) brauchen|Alles vollständig)/.test(out.log), 'config report');
   // Each phase acts from its own address (the server trusts X-Forwarded-For here).
   const client = { ip: '198.51.100.1' };
   const responses = [];
