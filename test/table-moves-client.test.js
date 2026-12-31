@@ -486,9 +486,9 @@ test('her own moment on the pile: a thrown Pik Dame turns there at once, no ghos
   c.clock.t += 50;
   c.state(after({ pile: ['SQ-0', 'D4-0', 'C3-1'] }));
   const top = c.doc.getElementById('discardTopCard');
-  assert.ok(top.classList.contains('qTurn') && top.textContent.startsWith('Q♠'), 'her head turn on the pile');
+  assert.ok(top.classList.contains('qTurn') && top.textContent.startsWith('D♠'), 'her head turn on the pile');
   assert.strictEqual(top.style.getPropertyValue('--q-delay'), '0ms', 'right away, as before');
-  assert.ok(!ghosts(c.doc).some((g) => g.classList.contains('pile-card') && /^Q♠/.test(g.textContent)), 'no flat copy over her face');
+  assert.ok(!ghosts(c.doc).some((g) => g.classList.contains('pile-card') && /^D♠/.test(g.textContent)), 'no flat copy over her face');
   assert.strictEqual(ghosts(c.doc).length, 4, 'the draw and the meld still fly');
   assert.deepEqual(c.errors, []);
 });
@@ -503,7 +503,7 @@ test('her head turn on the table waits for her glide to land', async (t) => {
   c.state(after({ melds: [['b1', ['SQ-0', 'HQ-0', 'CQ-0']]] }));
   const q = meldCard(c.doc, 'SQ-0');
   assert.ok(q.classList.contains('qTurn'), 'her turn is armed');
-  const ghost = ghosts(c.doc).find((g) => g.querySelector('.corner') && g.querySelector('.corner').textContent === 'Q♠');
+  const ghost = ghosts(c.doc).find((g) => g.querySelector('.corner') && g.querySelector('.corner').textContent === 'D♠');
   const land = endOf(flightOf(c, ghost));
   assert.strictEqual(q.style.getPropertyValue('--q-delay'), `${Math.round(land)}ms`, 'it starts when she lands');
   assert.ok(!ghost.classList.contains('qTurn') && !ghost.querySelector('.qProfile'), 'the ghost is a plain card');

@@ -18,9 +18,9 @@
   const INTRO_MS = 4300;
 
   const BOSSES = {
-    jack: { rank: ['B', 'J'], suit: 'diamond', name: ['Karo-Bube', 'Jack of Diamonds'] },
-    king: { rank: ['K', 'K'], suit: 'club', name: ['Kreuz-König', 'King of Clubs'] },
-    queen: { rank: ['D', 'Q'], suit: 'spade', name: ['Pik Dame', 'Queen of Spades'] },
+    jack: { rank: 'J', suit: 'diamond', name: ['Karo-Bube', 'Jack of Diamonds'] },
+    king: { rank: 'K', suit: 'club', name: ['Kreuz-König', 'King of Clubs'] },
+    queen: { rank: 'Q', suit: 'spade', name: ['Pik Dame', 'Queen of Spades'] },
   };
   const CATS = [['Katze Mimi', 'Mimi'], ['Kater Mo', 'Mo']]; // short: each has half a phone's width
 
@@ -228,6 +228,7 @@
    */
   function createTable(ctx) {
     const { L, esc } = ctx;
+    const rankText = ctx.rankText || ((r) => r); // the letter as on the table's cards
     let seenSeq = -1; // -1: the next state is only a baseline (a resume replays nothing)
     let seenKey = '';
     let openTrait = '';
@@ -276,7 +277,7 @@
         `<span class="baHead"><em>${esc(catName(i, L))}</em><b class="baNum"></b></span>${barHtml('hpAdd', false)}</span></div>`).join('');
       host.innerHTML =
         `<div class="bossPanel" data-boss="${view.id}" data-player-id="${esc(info.playerId || '')}">` +
-        `<span class="bossPortrait">${portraitSvg(view.id)}<span class="bpRank" aria-hidden="true">${esc(L(...b.rank))}</span></span>` +
+        `<span class="bossPortrait">${portraitSvg(view.id)}<span class="bpRank" aria-hidden="true">${esc(rankText(b.rank))}</span></span>` +
         '<div class="bossBody">' +
         `<div class="bossName"><span class="bnName">${esc(nameOf(view.id, L))}</span><small>${esc(L(`Boss · Etage ${info.stage}`, `Boss · floor ${info.stage}`))}</small></div>` +
         '<div class="bossTraits"></div>' +
@@ -519,7 +520,7 @@
       o.innerHTML = `<div class="biVortex">${rings}</div><div class="biHole"></div><div class="biRim"></div>` +
         `<p class="biAlert"><span>${esc(L('BOSS', 'BOSS'))}</span></p>` +
         '<div class="biStage">' +
-        `<span class="bossPortrait">${portraitSvg(view.id)}<span class="bpRank" aria-hidden="true">${esc(L(...b.rank))}</span></span>` +
+        `<span class="bossPortrait">${portraitSvg(view.id)}<span class="bpRank" aria-hidden="true">${esc(rankText(b.rank))}</span></span>` +
         `<div class="biText"><p class="biFloor">${esc(L(`Kartenhaus · Etage ${info.stage}`, `House of Cards · floor ${info.stage}`))}</p>` +
         `<h2>${esc(nameOf(view.id, L))}</h2><p class="biLine">${esc(introLine(view, L))}</p>` +
         `<p class="biVs"><span class="biMe">${iconHtml('heart')}<b>${view.myMaxHp}</b></span><em>${esc(L('gegen', 'versus'))}</em>` +

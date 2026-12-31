@@ -218,6 +218,26 @@
     return lang === 'en' ? en : de;
   }
 
+  // --- Card faces: B/D/K in German (option "Deutsche Kartenwerte"), else J/Q/K ---
+  const RANKS_KEY = 'pikdame_german_ranks';
+  let germanRanksOn = storageGet(RANKS_KEY) !== 'off';
+  /** What a card shows for a rank. Display only: state, sorting and the wire keep J/Q/K. */
+  function rankText(rank) {
+    return (lang === 'de' && germanRanksOn && { J: 'B', Q: 'D' }[rank]) || String(rank);
+  }
+  const queenText = () => `♠${rankText('Q')}`;
+  const SUIT_WORDS = { H: ['Herz', 'hearts'], D: ['Karo', 'diamonds'], C: ['Kreuz', 'clubs'], S: ['Pik', 'spades'] };
+  const FACE_WORDS = { J: ['Bube', 'jack'], Q: ['Dame', 'queen'], K: ['König', 'king'], A: ['Ass', 'ace'] };
+  /** A card in words, for screen readers. */
+  function cardWords(rank, suit) {
+    const r = FACE_WORDS[rank] ? L(...FACE_WORDS[rank]) : String(rank);
+    return suit && SUIT_WORDS[suit] ? L(`${SUIT_WORDS[suit][0]} ${r}`, `${r} of ${SUIT_WORDS[suit][1]}`) : r;
+  }
+  /** Card faces in the static markup (start-screen fan, reactions). */
+  function applyRankFaces() {
+    document.querySelectorAll('.heroQueen, .miniPikdame b').forEach((n) => { n.textContent = rankText('Q'); });
+  }
+
   // --- Formatting for the active UI language (one place, exposed for tests) ---
   const MINUS = '\u2212';
   const NBSP = '\u00a0';
@@ -301,7 +321,9 @@
 
   /** Übersetzt SERVER-Texte (Log/Fehler) per Muster - Fallback: Original. */
   function trs(text) {
-    if (lang !== 'en' || !text) return text;
+    if (!text) return text;
+    // The log names cards "Pik-Q"; German text follows the faces on the table.
+    if (lang !== 'en') return text.replace(/\b(Herz|Karo|Kreuz|Pik)-([JQ])(?![\wäöüß])/g, (m, suit, rank) => `${suit}-${rankText(rank)}`);
     for (const [re, tpl] of window.I18N_SERVER_PATTERNS || []) {
       if (re.test(text)) return text.replace(re, tpl);
     }
@@ -371,6 +393,8 @@
     lang = lang === 'de' ? 'en' : 'de';
     storageSet(LANG_KEY, lang);
     applyStaticLang();
+    applyRankFaces();
+    try { updateRanksSetting(); } catch (e) { /* the sheet is never critical */ }
     updateThemeName();    // the swatch titles were just translated
     updateSortToggleLabel();
     updateHandToggle();
@@ -2269,6 +2293,7 @@
       optionsDiv.appendChild(btn);
     });
     el('jokerChoiceOverlay').classList.remove('hidden');
+    focusDialogButton(optionsDiv.querySelector('button'));
   }
 
   el('jokerChoiceCancelBtn').addEventListener('click', () => {
@@ -2417,7 +2442,7 @@
     const ghost = document.createElement('div');
     ghost.className = 'pile-card black qGhost';
     ghost.setAttribute('aria-hidden', 'true');
-    ghost.textContent = `Q${suitSymbol('S')}`;
+    ghost.textContent = `${rankText('Q')}${suitSymbol('S')}`;
     ghost.dataset.cardId = m.id;
     ghost.dataset.qAt = String(m.at);
     ghost.style.setProperty('--q-delay', `${-Math.round(age)}ms`);
@@ -2443,7 +2468,7 @@
       ? L(`Beide Pik Damen auf der Hand: ${price}`, `Both Queens of Spades left in hand: ${price}`)
       : L(`Pik Dame auf der Hand: ${price}`, `Queen of Spades left in hand: ${price}`);
     chip.setAttribute('aria-label', chip.title);
-    chip.innerHTML = `<span class="qMini"><b>Q</b><i>${suitSymbol('S')}</i></span><span class="qPrice">${price}</span>`;
+    chip.innerHTML = `<span class="qMini"><b>${rankText('Q')}</b><i>${suitSymbol('S')}</i></span><span class="qPrice">${price}</span>`;
     queenDecorate(chip, 'result', 'chip');
     return chip;
   }
@@ -2469,7 +2494,7 @@
       // sequence by. In a SET it does not: every card there has a different
       // suit, and naming one made the joker look like a real ♥/♠ card.
       const ghost = card._isJokerSlot && card.rank
-        ? `<div class="jokerGhost">${card.rank}${
+        ? `<div class="jokerGhost">${rankText(card.rank)}${
             card._jokerInRun && card.suit ? suitSymbol(card.suit) : ''
           }</div>`
         : '';
@@ -2482,15 +2507,15 @@
       // Ecke - die bleibt bei überlappenden Karten immer sichtbar. Das große
       // Symbol in der Mitte dient der schnellen Orientierung.
       div.innerHTML = compact
-        ? `<div class="corner"><span>${card.rank}</span><span>${suitSymbol(card.suit)}</span></div>`
-        : `<div class="corner"><span>${card.rank}</span><span>${suitSymbol(card.suit)}</span></div><div class="suitMark">${suitSymbol(card.suit)}</div>`;
+        ? `<div class="corner"><span>${rankText(card.rank)}</span><span>${suitSymbol(card.suit)}</span></div>`
+        : `<div class="corner"><span>${rankText(card.rank)}</span><span>${suitSymbol(card.suit)}</span></div><div class="suitMark">${suitSymbol(card.suit)}</div>`;
       if (card.rank === 'Q' && card.suit === 'S') {
         div.classList.add('pikdame-card');
         if (!compact) {
           const tag = document.createElement('div');
           tag.className = 'pikdame-tag';
           tag.textContent = '100';
-          div.appendChild(tag);
+          div.querySelector('.corner').appendChild(tag); // under the index: a neighbour covers the right side
         }
       }
     }
@@ -2937,6 +2962,61 @@
     setTimeout(() => s.remove(), 1100);
   }
 
+  const LANDSCAPE_MQ = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
+  let meldsWidth = 0; // #melds' content width, kept by a ResizeObserver: no layout read while rendering
+  const meldGroupWidths = new Map(); // "<ui scale>|<cards>" -> px
+  /** The narrowest column that lays melds of these widths out in at most `rows` rows. */
+  function columnWidthFor(widths, rows, gap) {
+    const rowsAt = (w) => {
+      let n = 1;
+      let x = 0;
+      for (const g of widths) {
+        if (x > 0 && x + gap + g > w) { n += 1; x = g; } else x += (x > 0 ? gap : 0) + g;
+      }
+      return n;
+    };
+    let lo = Math.max(...widths);
+    let hi = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1);
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (rowsAt(mid) <= rows) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  }
+  /** Column widths with the fewest rows that still fit side by side (landscape shows about two). */
+  function planMeldColumns(owners, available, { gap = 6, chrome = 8, min = 84, between = 8 } = {}) {
+    const room = available - between * (owners.length - 1);
+    let cols = [];
+    for (let rows = 1; rows <= 8; rows++) {
+      cols = owners.map((widths) => Math.max(min, columnWidthFor(widths, rows, gap) + chrome));
+      if (cols.reduce((a, b) => a + b, 0) <= room) break;
+    }
+    return cols;
+  }
+  function balanceMeldColumns() {
+    if (!LANDSCAPE_MQ.matches || !meldsWidth) return;
+    const sections = [...el('melds').querySelectorAll('.meldOwnerGroup')];
+    if (sections.length < 2) return;
+    const scale = document.documentElement.dataset.uiscale || '';
+    const widthOf = (g) => {
+      const key = `${scale}|${g.children.length}`;
+      if (!meldGroupWidths.has(key)) meldGroupWidths.set(key, g.offsetWidth);
+      return meldGroupWidths.get(key);
+    };
+    const cols = planMeldColumns(sections.map((s) => [...s.querySelectorAll('.meldGroup')].map(widthOf)), meldsWidth);
+    sections.forEach((s, i) => s.style.setProperty('--col-w', `${cols[i]}px`));
+  }
+  window.PikdameMeldColumns = { planMeldColumns, columnWidthFor }; // for tests
+  try {
+    new ResizeObserver((entries) => {
+      const w = Math.floor(entries[entries.length - 1].contentRect.width);
+      if (!w || w === meldsWidth) return;
+      meldsWidth = w;
+      meldGroupWidths.clear();
+      balanceMeldColumns();
+    }).observe(el('melds'));
+  } catch (e) { /* old browser: equal columns */ }
+
   function updateMeldScrollHint() {
     const m = el('melds');
     if (!m) return;
@@ -3300,11 +3380,14 @@
           if (isPikdameUp(slot.real)) queenDecorate(cEl, slot.real.id, 'meld');
           group.appendChild(cEl);
         });
+        labelMeld(group, meld, isMine && isMyTurn && lastState.turnPhase === 'meld' && selectedCardIds.size > 0);
         row.appendChild(group);
       });
       section.appendChild(row);
       meldsDiv.appendChild(section);
     });
+
+    try { balanceMeldColumns(); } catch (e) { /* equal columns still work */ }
 
     // Retired jokers are intentionally NOT rendered: the info bar added no
     // gameplay value (the swap is announced in the log; the cards are out of
@@ -3352,6 +3435,7 @@
     const discardBlocked = (discardAidOn() || noDiscardFloor) && canDraw && !!lastState.discardTop && lastState.discardTakeable === false;
     el('discardPile').classList.toggle('glow', canDraw && !!lastState.discardTop && !discardBlocked);
     el('discardPile').classList.toggle('noTake', discardBlocked);
+    labelPiles(canDraw);
     try { renderTowerTable(); } catch (e) { /* the floor card never breaks the table */ }
 
     // Hand
@@ -3422,9 +3506,10 @@
       const selectable = isMyTurn && lastState.turnPhase === 'meld';
       const queenUp = sorted.some((card) => isPikdameUp(card)); // her turn is timed: always painted anew
       const handKey = JSON.stringify([sorted.map((c) => c.id), selectable, [...selectedCardIds], [...freshCardIds],
-        !!towerSpotOn, handCollapsed, window.innerWidth, window.innerHeight]);
+        !!towerSpotOn, handCollapsed, lang, germanRanksOn, window.innerWidth, window.innerHeight]);
       const keepHand = !queenUp && handKey === handBuiltKey && handDiv.querySelectorAll('.card').length === sorted.length;
       handBuiltKey = queenUp ? null : handKey;
+      if (!keepHand && handDiv.contains(document.activeElement)) handHadFocus = true;
       if (keepHand) pendingDealCards.push(...handDiv.querySelectorAll('.card'));
       else handDiv.innerHTML = '';
       if (!keepHand) sorted.forEach((card, idx) => {
@@ -3434,6 +3519,10 @@
           onClick: () => onHandCardClick(card),
         });
         if (DND_ENABLED && isMyTurn && lastState.turnPhase === 'meld') attachDragSource(cEl, card);
+        cEl.setAttribute('role', 'option');
+        cEl.setAttribute('aria-label', card.isJoker ? 'Joker' : cardWords(card.rank, card.suit));
+        cEl.setAttribute('aria-selected', String(selectedCardIds.has(card.id)));
+        cEl.tabIndex = -1; // one tab stop for the whole hand: setHandStop()
         // Gerade gezogene/aufgenommene Karte sichtbar machen
         if (freshCardIds.has(card.id)) cEl.classList.add('just-drawn');
         if (towerSpotOn && card.rank === 'Q' && card.suit === 'S') cEl.classList.add('towerSpot');
@@ -3474,7 +3563,8 @@
       // hijack a later, unrelated render.
       const scrollToFresh = freshScrollPending;
       freshScrollPending = false;
-      if (!keepHand) requestAnimationFrame(() => {
+      setHandStop();
+      const layoutFan = () => {
         // Undo a previous two-row pass first (the same cards can be laid out
         // twice when renders overlap) - cards go back to the flat fan.
         const cards = [...handDiv.querySelectorAll('.card')];
@@ -3492,7 +3582,8 @@
         // Rotations-Überhang - der alte 64px-Abzug verschenkte Streifenbreite.
         const denseHand = cards.length >= 12;
         const available = handDiv.parentElement.clientWidth - (denseHand ? 44 : 64);
-        const naturalVisible = cardWidth * 0.62; // lockerer Fächer, wenn Platz da ist
+        // Landscape has the width: a full tap strip per card instead of a tight fan in the middle.
+        const naturalVisible = LANDSCAPE_MQ.matches ? Math.max(cardWidth * 0.62, Math.min(cardWidth, 44)) : cardWidth * 0.62;
         const fitVisible = (available - cardWidth) / (cards.length - 1);
         // Ab 16 Karten (Stapelaufnahme!) wird NICHT weiter gestaucht: Auf einem
         // iPhone blieben sonst ~14px sichtbarer Streifen pro Karte (Apple
@@ -3515,6 +3606,7 @@
           const rows = [cards.slice(0, rowLen), cards.slice(rowLen)].map((rowCards) => {
             const row = document.createElement('div');
             row.className = 'handRow';
+            row.setAttribute('role', 'presentation');
             rowCards.forEach((c, i) => {
               if (c.dataset.fan === undefined) c.dataset.fan = c.style.transform;
               setFan(c, 'none');
@@ -3551,6 +3643,11 @@
             handDiv.scrollLeft = prevHandScroll;
           }
         }
+      };
+      // The two-row pass moves the cards, which drops the focus: put it back last.
+      requestAnimationFrame(() => {
+        if (!keepHand) layoutFan();
+        try { restoreTableFocus(); } catch (e) { /* focus never breaks the table */ }
       });
     }
 
@@ -3568,7 +3665,7 @@
           const reals = sel.filter((cd) => !cd.isJoker);
           jokerPreview = sel
             .filter((cd) => cd.isJoker)
-            .map((cd) => `Joker = ${byOrder[cd.id]}${suitSymbol(reals[0].suit)}`)
+            .map((cd) => `Joker = ${rankText(byOrder[cd.id])}${suitSymbol(reals[0].suit)}`)
             .join(', ');
           if (reals.every((cd) => cd.rank === reals[0].rank)) {
             jokerPreview += L(' (Folge) - oder ein Satz? Du wirst gefragt.', ' (run) - or a set? You will be asked.');
@@ -4054,13 +4151,13 @@
     } else if (id === 'cardfan') {
       [['A', '♠'], ['K', '♥'], ['Q', '♠'], ['J', '♦'], ['10', '♣']].forEach(([rank, suit], i) => {
         const red = suit === '♥' || suit === '♦';
-        html += `<span class="fxCard${red ? ' red' : ''}" style="--r:${(i - 2) * 16}deg;--i:${i}"><b>${rank}</b><em>${suit}</em></span>`;
+        html += `<span class="fxCard${red ? ' red' : ''}" style="--r:${(i - 2) * 16}deg;--i:${i}"><b>${rankText(rank)}</b><em>${suit}</em></span>`;
       });
     } else if (id === 'goldqueen') {
       for (let i = 0; i < 12; i++) {
         html += `<i class="fxGlint" style="--x:${r(8, 92)}%;--y:${r(10, 85)}%;--delay:${r(0.4, 2.2)}s;--sz:${r(6, 12)}px"></i>`;
       }
-      html += '<span class="fxQueen"><svg class="icon fxCrown" aria-hidden="true"><use href="#i-crown"/></svg><b>Q</b><em>♠</em></span>';
+      html += '<span class="fxQueen"><svg class="icon fxCrown" aria-hidden="true"><use href="#i-crown"/></svg><b>' + rankText('Q') + '</b><em>♠</em></span>';
     } else {
       // 'standard' in the preview: the confetti the winner sees, in small.
       for (let i = 0; i < 26; i++) {
@@ -4315,7 +4412,6 @@
         (p) => lastState.lastRoundResult[p.id] && lastState.lastRoundResult[p.id].breakdown.isWinner
       );
       if (winner && !isGameOver) {
-        const wr = lastState.lastRoundResult[winner.id];
         const head = document.createElement('div');
         head.className = 'resultWinner';
         head.innerHTML =
@@ -4324,10 +4420,8 @@
             winner.id === playerId
               ? L('Du gewinnst die Runde', 'You win the round')
               : L('gewinnt die Runde', 'wins the round')
-          }</div>` +
-          `<div class="resultWinnerScore"></div>`;
+          }</div>`; // no score here: it leads the winner's row right below
         paneResult.appendChild(head);
-        countUpScore(head.querySelector('.resultWinnerScore'), wr ? wr.roundScore : 0, { signed: true });
       }
 
       // Round end: the delta leads, the total is context. Game over: the
@@ -4356,8 +4450,8 @@
         det.open = false;
         const lineText = (ln) => {
           const label = {
-            pikdame: '♠Q', joker: L('Joker', 'Joker'), ace: L('Ass', 'Ace'),
-            face: L('10/B/D/K', '10/J/Q/K'), low: '2–9',
+            pikdame: queenText(), joker: L('Joker', 'Joker'), ace: L('Ass', 'Ace'),
+            face: `10/${rankText('J')}/${rankText('Q')}/K`, low: '2–9',
           }[ln.kind] || ln.kind;
           return `${ln.count > 1 ? `${ln.count}×${NBSP}` : ''}${label} ${ln.points}`;
         };
@@ -4447,7 +4541,7 @@
       const statsTable = document.createElement('table');
       statsTable.className = 'statsTable';
       const marks = (s) =>
-        (s.pikDameLaidOut ? `<span class="statMark" title="${L('Pik Dame ausgelegt', 'Queen of Spades melded')}">♠Q${s.pikDameLaidOut > 1 ? `×${s.pikDameLaidOut}` : ''}</span>` : '') +
+        (s.pikDameLaidOut ? `<span class="statMark" title="${L('Pik Dame ausgelegt', 'Queen of Spades melded')}">${queenText()}${s.pikDameLaidOut > 1 ? `×${s.pikDameLaidOut}` : ''}</span>` : '') +
         (s.jokersLaidOut ? `<span class="statMark" title="${L('Joker ausgelegt', 'Jokers melded')}">${JOKER_MARK_SVG}${s.jokersLaidOut > 1 ? `×${s.jokersLaidOut}` : ''}</span>` : '');
       // Own row = edge line + bold (.isMe), round winner = check chip: the two
       // used to share one green row and read as the same thing.
@@ -4611,7 +4705,7 @@
       tBtn.className = 'btn-secondary';
       const totalsLabel = (hidden) => (lang === 'en'
         ? `<span>${hidden ? 'Show' : 'Hide'} game totals ♠Q &amp;</span> ${JOKER_MARK_SVG}`
-        : `<span>♠Q &amp;</span> ${JOKER_MARK_SVG} <span>${hidden ? 'der Partie anzeigen' : 'ausblenden'}</span>`);
+        : `<span>${queenText()} &amp;</span> ${JOKER_MARK_SVG} <span>${hidden ? 'der Partie anzeigen' : 'ausblenden'}</span>`);
       tBtn.innerHTML = totalsLabel(true);
       const tbl = document.createElement('table');
       tbl.className = 'statsTable hidden';
@@ -4620,7 +4714,7 @@
         .sort((a, b) => b.t.pikDames - a.t.pikDames || b.t.jokers - a.t.jokers)
         .map((r) => `<tr><td>${escapeHtml(r.name)}</td><td>${r.t.pikDames > 0 ? '♠'.repeat(r.t.pikDames) : '–'}</td><td>${r.t.jokers > 0 ? `<span class="statMark">${JOKER_MARK_SVG}×${r.t.jokers}</span>` : '–'}</td></tr>`)
         .join('');
-      tbl.innerHTML = `<thead><tr><th>${L('Spieler', 'Player')}</th><th>${L('♠Q ausgelegt', '♠Q melded')}</th><th><span class="statMark">${JOKER_MARK_SVG}</span> <span>${L('ausgelegt', 'melded')}</span></th></tr></thead><tbody>${rows}</tbody>`;
+      tbl.innerHTML = `<thead><tr><th>${L('Spieler', 'Player')}</th><th>${L(`${queenText()} ausgelegt`, '♠Q melded')}</th><th><span class="statMark">${JOKER_MARK_SVG}</span> <span>${L('ausgelegt', 'melded')}</span></th></tr></thead><tbody>${rows}</tbody>`;
       tBtn.addEventListener('click', () => {
         const nowHidden = tbl.classList.toggle('hidden');
         tBtn.innerHTML = totalsLabel(nowHidden);
@@ -5208,6 +5302,115 @@
     send({ type: 'drawFromDiscard' });
   });
 
+  // --- Playing by keyboard -----------------------------------------------------
+  // Tab reaches the piles, my melds and the hand (one stop, arrows move inside it);
+  // Enter or Space does what a tap does. Renders rebuild the cards, so the focus is put back.
+  let keyboardMode = false; // the last input was a key: only then the focus is moved for the player
+  let handStopId = null; // the hand's tab stop
+  let handStopIdx = 0;
+  let handHadFocus = false;
+  let myDrawSeen = false; // my draw phase was on screen already: only its start moves the focus to the pile
+  document.addEventListener('keydown', () => { keyboardMode = true; }, true);
+  document.addEventListener('pointerdown', () => { keyboardMode = false; }, true);
+
+  const handCards = () => [...el('hand').querySelectorAll('.card')];
+  function setHandStop() {
+    const cards = handCards();
+    if (!cards.length) return;
+    let at = cards.findIndex((c) => c.dataset.cardId === handStopId);
+    if (at < 0) at = Math.min(handStopIdx, cards.length - 1); // that card is gone: its neighbour
+    cards.forEach((c, i) => { c.tabIndex = i === at ? 0 : -1; });
+    handStopId = cards[at].dataset.cardId;
+    handStopIdx = at;
+  }
+  function focusHandCard(card) {
+    if (!card) return;
+    handStopId = card.dataset.cardId;
+    setHandStop();
+    card.focus({ preventScroll: !el('hand').classList.contains('handScroll') });
+  }
+  /** Opens a dialog of the table with the focus on its safe answer (keyboard only). */
+  function focusDialogButton(btn) {
+    if (keyboardMode && btn) btn.focus({ preventScroll: true });
+  }
+  function restoreTableFocus() {
+    const had = handHadFocus;
+    handHadFocus = false;
+    const myDraw = !!lastState && lastState.phase === 'playing' && lastState.currentPlayerId === playerId && lastState.turnPhase === 'draw';
+    const drawStarts = myDraw && !myDrawSeen;
+    myDrawSeen = myDraw;
+    if (!keyboardMode || !lastState || lastState.phase !== 'playing' || document.querySelector('.overlay:not(.hidden)')) return;
+    const myTurn = lastState.currentPlayerId === playerId;
+    const now = document.activeElement;
+    const onPile = !!now && !!now.closest('#drawPile, #discardPile');
+    const lost = !now || now === document.body || !!now.closest('.hidden') || (onPile && myTurn && lastState.turnPhase === 'meld');
+    if (drawStarts ? !(lost || el('hand').contains(now)) : !lost || (!myTurn && !had)) return;
+    if (drawStarts || (myDraw && !had)) {
+      el('drawPile').querySelector('.pile-card').focus({ preventScroll: true });
+      return;
+    }
+    const cards = handCards();
+    const fresh = onPile && cards.find((c) => c.classList.contains('just-drawn'));
+    focusHandCard(fresh || cards.find((c) => c.tabIndex === 0));
+  }
+
+  function labelPiles(canDraw) {
+    const set = (node, label, usable) => {
+      node.setAttribute('role', 'button');
+      node.setAttribute('aria-label', label);
+      node.setAttribute('aria-disabled', String(!usable));
+      node.tabIndex = usable ? 0 : -1;
+    };
+    const n = lastState.drawPileCount;
+    set(el('drawPile').querySelector('.pile-card'), L(`Nachziehstapel, ${n} Karten`, `Draw pile, ${n} cards`), canDraw);
+    const top = lastState.discardTop;
+    const face = !top ? L('leer', 'empty') : top.faceDown ? L('verdeckt', 'face down') : top.isJoker ? 'Joker' : cardWords(top.rank, top.suit);
+    const count = lastState.discardPileCount || 0;
+    set(el('discardTopCard'), L(`Ablage: ${face}, ${count} Karten`, `Discard pile: ${face}, ${count} cards`), canDraw && !!top);
+  }
+  /** One meld in words; a button while my selected cards could go onto it. */
+  function labelMeld(group, meld, usable) {
+    const kind = meld.type === 'run' ? L('Folge', 'Run') : L('Satz', 'Set');
+    const names = meld.slots.map((s) => (s.real
+      ? cardWords(s.real.rank, s.real.suit)
+      : L(`Joker als ${cardWords(s.representsRank, meld.type === 'run' ? s.representsSuit : null)}`, `joker as ${cardWords(s.representsRank, meld.type === 'run' ? s.representsSuit : null)}`)));
+    group.setAttribute('role', usable ? 'button' : 'img');
+    group.setAttribute('aria-label', `${usable ? L('Hier anlegen – ', 'Lay off here – ') : ''}${kind}: ${names.join(', ')}`);
+    if (!usable) return;
+    group.tabIndex = 0;
+    group.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      onMeldCardClick(meld);
+    });
+  }
+
+  el('hand').addEventListener('keydown', (ev) => {
+    const cards = handCards();
+    const at = cards.indexOf(ev.target.closest('.card'));
+    if (at < 0 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: cards.length - 1 }[ev.key];
+    if (to !== undefined) {
+      ev.preventDefault();
+      focusHandCard(cards[Math.max(0, Math.min(cards.length - 1, to))]);
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      if (!ev.repeat) cards[at].click();
+    }
+  });
+  // A click moves the tab stop too, so the arrows go on from the card last touched.
+  el('hand').addEventListener('focusin', (ev) => {
+    const card = ev.target.closest('.card');
+    if (card && card.dataset.cardId !== handStopId) { handStopId = card.dataset.cardId; setHandStop(); }
+  });
+  for (const pile of ['drawPile', 'discardPile']) {
+    el(pile).addEventListener('keydown', (ev) => {
+      if (!ev.target.classList.contains('pile-card') || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      ev.preventDefault();
+      if (!ev.repeat) ev.target.click(); // bubbles to the pile's own handler
+    });
+  }
+
   function performDiscard(cardId) {
     sound.discard();
     const selectedEl = document.querySelector('#hand .card.selected');
@@ -5236,6 +5439,7 @@
         : L('Der Joker ist die flexibelste Karte im Spiel - und der nächste Spieler könnte ihn aufnehmen!', 'The joker is the most flexible card in the game - and the next player could pick it up!');
       pendingConfirmDiscardId = cardId;
       el('confirmDiscardOverlay').classList.remove('hidden');
+      focusDialogButton(el('confirmDiscardNoBtn'));
       return;
     }
     performDiscard(cardId);
@@ -5751,7 +5955,7 @@
     A: ['Asse', 'aces', 'ein Ass', 'an ace'],
   };
   const T_COUNT = { 2: ['zwei', 'two'], 3: ['drei', 'three'], 4: ['vier', 'four'], 5: ['fünf', 'five'], 6: ['sechs', 'six'] };
-  const tCard = (cd) => (cd.isJoker ? L('Joker', 'joker') : `${cd.rank}${T_SUITS[cd.suit] || ''}`);
+  const tCard = (cd) => (cd.isJoker ? L('Joker', 'joker') : `${rankText(cd.rank)}${T_SUITS[cd.suit] || ''}`);
   function tList(cards) {
     const names = cards.map(tCard);
     if (names.length < 2) return names.join('');
@@ -6459,8 +6663,8 @@
   }
   function challengeShareText(r) {
     const queens = r.queens > 0
-      ? L(`♠Q ${r.queens}× erwischt`, `♠Q caught ${r.queens}×`)
-      : L('♠Q nie erwischt', '♠Q never caught');
+      ? L(`${queenText()} ${r.queens}× erwischt`, `♠Q caught ${r.queens}×`)
+      : L(`${queenText()} nie erwischt`, '♠Q never caught');
     const place = r.players ? L(`Platz ${r.rank} von ${r.players}`, `Rank ${r.rank} of ${r.players}`) : L(`Platz ${r.rank}`, `Rank ${r.rank}`);
     return `${L('Pik Dame · Tages-Challenge', 'Pik Dame · Daily challenge')} ${shareDay(r.date)}\n${place} · ${r.score} ${L('Punkte', 'points')} · ${queens}`;
   }
@@ -7763,7 +7967,7 @@
       .join('');
     el('replayBody').innerHTML =
       `<div class="replayMeta">${badges}</div>` +
-      `<table class="statsTable"><thead><tr><th>${L('Spieler', 'Player')}</th><th>${L('Runde', 'Round')}</th><th>${L('Ausgelegt / Hand', 'Melded / Hand')}</th><th title="${L('Pik Damen ausgelegt', 'Queens of Spades melded')}">♠Q</th><th>${L('Gesamt', 'Total')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      `<table class="statsTable"><thead><tr><th>${L('Spieler', 'Player')}</th><th>${L('Runde', 'Round')}</th><th>${L('Ausgelegt / Hand', 'Melded / Hand')}</th><th title="${L('Pik Damen ausgelegt', 'Queens of Spades melded')}">${queenText()}</th><th>${L('Gesamt', 'Total')}</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   // --- "Your turn" notice while the tab is in the background ---------------
@@ -8236,6 +8440,28 @@
     }
   }
 
+  /** "Deutsche Kartenwerte": the faces change at once, on the table and in every open sheet. */
+  function updateRanksSetting() {
+    const box = el('germanRanksCheckbox'); // missing in a stale cached page: the setting just waits
+    if (!box) return;
+    box.checked = germanRanksOn;
+    el('germanRanksItem').classList.toggle('hidden', lang !== 'de'); // English always shows J/Q/K
+  }
+  function setGermanRanks(on) {
+    germanRanksOn = on;
+    storageSet(RANKS_KEY, on ? 'on' : 'off');
+    updateRanksSetting();
+    applyRankFaces();
+    try { renderPuzzle(); } catch (e) { /* progress is never critical */ }
+    render();
+  }
+  {
+    updateRanksSetting();
+    applyRankFaces();
+    const box = el('germanRanksCheckbox');
+    if (box) box.addEventListener('change', () => setGermanRanks(box.checked));
+  }
+
   /** "Eigene Auslage": off, my cards lie in the meld at once, as before. */
   function setOwnMoves(on) {
     ownMovesOn = on;
@@ -8391,7 +8617,7 @@
     if (card && !card.faceDown) {
       div.classList.add(card.isJoker ? 'joker' : suitColor(card.suit));
       if (card.isJoker) div.innerHTML = JOKER_MARK_SVG;
-      else div.textContent = `${card.rank}${suitSymbol(card.suit)}`;
+      else div.textContent = `${rankText(card.rank)}${suitSymbol(card.suit)}`;
     } else if (card) {
       div.classList.add('back');
     } else {
@@ -10327,7 +10553,7 @@
       const sender = (lastState && lastState.players || []).find((p) => p.id === fromPlayerId);
       const chip = document.createElement('span');
       chip.className = 'resultEmoteChip';
-      const emojiHtml = emoji === 'pikdame' ? '<span class="miniPikdame">♠<b>Q</b></span>' : escapeHtml(emoji);
+      const emojiHtml = emoji === 'pikdame' ? `<span class="miniPikdame">♠<b>${rankText('Q')}</b></span>` : escapeHtml(emoji);
       chip.innerHTML = `${escapeHtml(sender ? sender.name : '?')} ${emojiHtml}`;
       const box = el('resultEmotes');
       while (box.children.length >= 6) box.firstChild.remove();
@@ -10343,7 +10569,7 @@
     bubble.className = 'emoteFloat';
     if (emoji === 'pikdame') {
       // Es gibt kein Pik-Dame-Emoji - also eine kleine gestylte Spielkarte.
-      bubble.innerHTML = '<span class="miniPikdame">♠<b>Q</b></span>';
+      bubble.innerHTML = `<span class="miniPikdame">♠<b>${rankText('Q')}</b></span>`;
     } else {
       bubble.textContent = emoji;
     }
@@ -10774,7 +11000,7 @@
     `<rect class="khPlate"${extra} x="${khNum(x - len / 2)}" y="${khNum(base + 0.4)}" width="${len}" height="${KH.plate}" rx="1.4"/>`;
   function khQueenSvg() {
     return `<g class="khQueen"><rect class="khQueenCard" x="${-KH.w / 2}" y="${-KH.h}" width="${KH.w}" height="${KH.h}" rx="3.6"/>` +
-      `<text class="khQueenQ" x="-11.5" y="-35">Q</text><text class="khQueenS" x="0" y="-14">♠</text></g>`;
+      `<text class="khQueenQ" x="-11.5" y="-35">${rankText('Q')}</text><text class="khQueenS" x="0" y="-14">♠</text></g>`;
   }
   /** The top: a dashed place for the Queen of Spades, then the card itself on its plate. */
   function khApexSvg(info, slot, fx) {
@@ -11281,7 +11507,7 @@
   let bossShown = false;
   const bossTable = bossApi
     ? bossApi.createTable({
-      L, esc: escapeHtml, motion: () => towerMotionOk(), fx: () => bossFxOn, vibrate: (ms) => vibrate(ms),
+      L, rankText, esc: escapeHtml, motion: () => towerMotionOk(), fx: () => bossFxOn, vibrate: (ms) => vibrate(ms),
       note: (text) => debugNote('event', text),
       onIntroEnd: () => {
         try { maybeShowCutReveal(); } catch (e) { /* cosmetic */ }
@@ -12775,7 +13001,7 @@
     detail.className = 'recordRow';
     const bits = [
       `${L('Beste Runde', 'Best round')}: <b>${p.bestRoundScore ?? '–'}</b>`,
-      `♠Q ${L('ausgelegt/erwischt', 'melded/caught')}: <b>${p.totalQueensLaid || 0}/${p.totalQueensCaught || 0}</b>`,
+      `${queenText()} ${L('ausgelegt/erwischt', 'melded/caught')}: <b>${p.totalQueensLaid || 0}/${p.totalQueensCaught || 0}</b>`,
       `${L('Joker', 'Jokers')}: <b>${p.totalJokersLaid || 0}</b>`,
       `${L('Hand aus', 'Out in one')}: <b>${p.totalHandAus || 0}</b>`,
     ];

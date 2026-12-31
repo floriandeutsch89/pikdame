@@ -175,7 +175,7 @@ test('picked up from the pile: a ghost leaves the pile, the picker sees her hand
   c.state(st({ phase: 'meld', pile: ['D4-0'], hand: [...HAND, 'HQ-0', 'CQ-0', 'SQ-0'], mustLayOffCardId: 'SQ-0', canUndoPileTake: true }));
   const ghost = c.doc.querySelector('#discardPile .qGhost');
   assert.ok(ghost, 'the ghost of her card');
-  assert.strictEqual(ghost.textContent, 'Q♠');
+  assert.strictEqual(ghost.textContent, 'D♠');
   assert.strictEqual(ghost.getAttribute('aria-hidden'), 'true');
   assert.strictEqual(handQueen(c.doc).dataset.q, 'pickup');
   assert.ok(handQueen(c.doc).classList.contains('qTurn'));
