@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.157.0] - 2026-12-31
+
+### Added
+- Tagesrätsel: Holst du alle drei Sterne, springen Kartensymbole kurz aus den Sternen heraus. In den Optionen lässt sich das unter „Rätsel-Konfetti“ abschalten, bei reduzierter Bewegung entfällt es.
+
 ## [2.156.0] - 2026-12-31
 
 ### Added
