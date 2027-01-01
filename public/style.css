@@ -1303,7 +1303,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
 }
 #discardPile, #drawPile { cursor: pointer; transition: transform 0.18s var(--ease); }
-#discardPile:active, #drawPile:active { transform: scale(0.93); }
+#drawPile:active { transform: scale(0.93); }
+/* :active bubbles: a press on the pile's own buttons (eye, 'Zurücklegen') must not move the pile. */
+#discardPile:active:not(:has(button:active)) { transform: scale(0.93); }
 /* Can't be tapped: the picture dims, never the caption (2:1 when the whole pile
    faded) nor the undo chip. */
 #discardPile.disabled > :not(.pileLabel, .pileUndoBtn), #drawPile.disabled > :not(.pileLabel) { opacity: 0.4; }
