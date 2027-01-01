@@ -157,3 +157,9 @@ test('the edges stay off the caption and inside what a flying card keeps clear o
   assert.match(land, /\.pile \{ --pile-cap: 16px; --pile-edge: 1px; \}/);
   assert.strictEqual(Math.min(...steps), 1);
 });
+
+test('a press on the eye or "Zurücklegen" never moves the pile under it', () => {
+  const rules = [...CSS.matchAll(/([^{}]*#discardPile[^{}]*:active[^{}]*)\{[^}]*transform/g)].map((m) => m[1]);
+  assert.ok(rules.length >= 1, 'the pile still gives press feedback');
+  for (const sel of rules) assert.match(sel, /#discardPile:active:not\(:has\(button:active\)\)/);
+});
