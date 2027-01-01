@@ -15,6 +15,7 @@ const GameManager = require('../game/GameManager');
 const { xpForGame } = require('../game/Progression');
 const { createStammtischStore } = require('../game/StammtischStore');
 const { testDatabaseUrl } = require('./helpers/test-db');
+const { seedTowerMonths, towerOpen } = require('./helpers/tower-month');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -63,6 +64,7 @@ const teamOf = (state, id) => state.teams.findIndex((ids) => ids.includes(id));
 
 test('server: team tables', async (t) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pikdame-teams-'));
+  seedTowerMonths(dataDir);
   const port = await freePort();
   const server = spawn('node', ['server.js'], {
     cwd: ROOT,
@@ -183,6 +185,7 @@ test('server: team tables', async (t) => {
 
   await t.test('the Kartenhaus never becomes a team table', async () => {
     const ws = await sock();
+    await towerOpen(() => { const info = next(ws, 'towerInfo'); ws.send(JSON.stringify({ type: 'getTower', name: 'Hanna' })); return info; });
     const playing = stateWhere(ws, (s) => s.phase === 'playing');
     ws.send(JSON.stringify({ type: 'startTower', stage: 1, name: 'Hanna', teamMode: true }));
     const s = await playing;

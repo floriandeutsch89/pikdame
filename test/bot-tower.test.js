@@ -19,6 +19,7 @@ const { testPlayerStore } = require('./helpers/player-store');
 const { testPool } = require('./helpers/test-db');
 const { familyBadges, BADGE_IDS } = require('../game/Badges');
 const { testDatabaseUrl } = require('./helpers/test-db');
+const { seedTowerMonths, towerOpen } = require('./helpers/tower-month');
 
 const { TOWER_STAGES, starsFor, outcomeFromRecord, unlockedStage, summarize } = BotTower;
 
@@ -474,9 +475,9 @@ async function startServer(t, env = {}, prepare = null) {
 }
 
 test('server: getTower lists this month\'s floors, startTower checks the lock and seats a solo floor', async (t) => {
-  const srv = await startServer(t);
+  const srv = await startServer(t, {}, seedTowerMonths);
   const ws = await srv.socket();
-  const info = await ask(ws, { type: 'getTower', name: 'Ada' }, 'towerInfo');
+  const info = await towerOpen(() => ask(ws, { type: 'getTower', name: 'Ada' }, 'towerInfo'));
   assert.strictEqual(info.stages.length, 20);
   assert.ok(info.stages.every((s) => !('seed' in s)), 'no seeds over the wire');
   // Floor 19 is never a boss floor; 20 is one from BotTower.BOSS_FROM (a date in the past for CI from 2026-12).
