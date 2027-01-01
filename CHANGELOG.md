@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.157.2] - 2027-01-01
+
+### Fixed
+- Beim Tipp auf das Auge oder „Zurücklegen“ am Ablagestapel bleibt der Stapel ruhig liegen,
+  statt kurz zu verrutschen
+
 ## [2.157.1] - 2027-01-01
 
 ### Fixed
