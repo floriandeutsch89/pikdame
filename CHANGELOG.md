@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.157.1] - 2027-01-01
+
+### Fixed
+- **Tages-Challenge:** „Heute führt“ zeigt jetzt die drei Besten des Tages statt nur
+  der ersten zwei, wie schon die Wochenwertung darunter.
+
 ## [2.157.0] - 2026-12-31
 
 ### Added
