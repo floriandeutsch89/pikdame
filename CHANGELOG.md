@@ -3,6 +3,14 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.157.3] - 2027-01-02
+
+### Changed
+- Gäste ohne eigenen Namen („Spieler427“) verschwinden nach 30 Tagen ohne Aktivität aus der
+  Bestenliste, ihr Profil wird gelöscht. Selbst gewählte Namen, Konten und Mitglieder eines
+  Stammtischs bleiben
+- In „Meine Partien“ heißen gelöschte Mitspieler jetzt „Ehemaliger Spieler“
+
 ## [2.157.2] - 2027-01-01
 
 ### Fixed
