@@ -93,6 +93,10 @@ npm updates are **grouped** into one pull request a week. A package that is
 merely behind fails nothing: `dependency-check` only runs `npm audit` and goes
 red on a known vulnerability of severity high or above.
 
+A new version is raised only **7 days** after its release (`cooldown`), because
+minor and patch updates reach production without a human in between. Security
+updates are not held back. To take a version earlier, raise it by hand.
+
 :::{dropdown} One-time setup of the Dependabot GitHub App
 :icon: gear
 
