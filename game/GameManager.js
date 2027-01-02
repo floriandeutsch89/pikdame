@@ -79,6 +79,11 @@ function byJokerRank(options) {
   }).map((e) => e.o);
 }
 
+/** Client input: a list that names each card once (the same card twice would leave the hand once, but land twice). */
+function isCardSelection(cardIds) {
+  return Array.isArray(cardIds) && new Set(cardIds).size === cardIds.length;
+}
+
 function nextMeldId() {
   meldCounter += 1;
   return `meld-${meldCounter}`;
@@ -750,7 +755,7 @@ class GameManager {
     if (this.phase !== 'lobby') {
       return { error: 'Die Sitzordnung kann nur vor Rundenbeginn geändert werden.' };
     }
-    if (!Array.isArray(orderedIds) || orderedIds.length !== this.players.length) {
+    if (!Array.isArray(orderedIds) || orderedIds.length !== this.players.length || new Set(orderedIds).size !== orderedIds.length) {
       return { error: 'Die neue Reihenfolge muss alle aktuellen Plätze enthalten.' };
     }
     const byId = new Map(this.players.map((p) => [p.id, p]));
@@ -1614,6 +1619,7 @@ class GameManager {
   layoutMeld(playerId, cardIds, jokerAssignments = {}, opts = {}) {
     const err = this.assertTurn(playerId, 'meld');
     if (err) return err;
+    if (!isCardSelection(cardIds)) return { error: 'Karte(n) nicht in der Hand gefunden.' };
     if (this.pendingDiscardRest && !cardIds.includes(this.mustLayOffCardId)) {
       return { error: 'Die aufgenommene Ablagekarte muss SOFORT gelegt werden, bevor etwas anderes passiert.' };
     }
@@ -1836,6 +1842,7 @@ class GameManager {
     const err = this.assertTurn(playerId, 'meld');
     if (err) return err;
     if (!Array.isArray(cardIds) || cardIds.length === 0) return { error: 'Keine Karten gewählt.' };
+    if (!isCardSelection(cardIds)) return { error: 'Karte(n) nicht in der Hand gefunden.' };
     if (cardIds.length === 1) return this.layOffCard(playerId, meldId, cardIds[0]);
 
     const player = this.currentPlayer();

@@ -212,6 +212,7 @@ server runs with its defaults):
 | Variable | Purpose |
 |---|---|
 | `PIKDAME_MAX_SESSIONS` | Cap on parallel games (default 200) |
+| `PIKDAME_MAX_SESSIONS_PER_NETWORK` | Cap on open games created from one network (default 20) |
 | `PIKDAME_PUBLIC_MODE=1` | Disables profiles/teams/statistics — for servers with strangers |
 | `PIKDAME_TRUST_PROXY=1` | Client IP from `X-Forwarded-For` (behind a reverse proxy) |
 | `PIKDAME_ALLOWED_ORIGIN` | WebSocket only from your own domain |

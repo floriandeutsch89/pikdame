@@ -484,6 +484,8 @@ window.I18N_SERVER_PATTERNS = [
   [/^Zu viele Namensänderungen - bitte kurz warten\.$/, 'Too many name changes – please wait a moment.'],
   [/^Kein Spiel mit diesem Code gefunden\. Bitte Code prüfen\.$/, 'No game found with this code. Please check it.'],
   [/^Der Server ist derzeit voll - bitte später erneut versuchen\.$/, 'The server is currently full – please try again later.'],
+  [/^Von deinem Anschluss sind gerade sehr viele Spiele offen - bitte beende erst eines davon\.$/, 'A lot of games are open from your connection right now – please finish one of them first.'],
+  [/^Eine neue Partie gibt es erst, wenn diese zu Ende ist\.$/, 'A new game can only start once this one is over.'],
   [/^Mindestens 2 Spieler nötig\.$/, 'At least 2 players are required.'],
   [/^(.+?) gewinnt die Serie (\d+):(\d+)!$/, '$1 wins the series $2:$3!'],
   // Kartenhaus (BotTower.js)
