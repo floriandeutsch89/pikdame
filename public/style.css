@@ -3994,10 +3994,10 @@ html[data-uiscale="xlarge"] .card-compact { width: 40px; height: 57px; min-width
    border, so the selection is an inset ring (3:1 against the grey pill). */
 .accountTabs .accountTab { flex: 1; color: var(--text-muted); }
 .accountTabs .accountTab.active { color: var(--card-ink); box-shadow: inset 0 0 0 2px var(--paper-accent); }
-#accountLoginForm, #accountRegisterForm, #accountCodeForm, #accSetPasswordForm, .accountSetup {
+#accountLoginForm, #accountRegisterForm, #accountCodeForm, #accSetPasswordForm, .accountSetup, .accReauthPassword {
   display: flex; flex-direction: column; gap: 10px; width: 100%;
 }
-#accountLoginForm.hidden, #accountRegisterForm.hidden, #accountCodeForm.hidden, #accSetPasswordForm.hidden, .accountSetup.hidden { display: none; }
+#accountLoginForm.hidden, #accountRegisterForm.hidden, #accountCodeForm.hidden, #accSetPasswordForm.hidden, .accountSetup.hidden, .accReauthPassword.hidden { display: none; }
 #accCodeHint { margin: 0; }
 /* The sign-up code: big, spaced digits - read from the mail, typed here. */
 #accountCodeForm .codeInput {
@@ -4029,6 +4029,9 @@ html[data-uiscale="xlarge"] .card-compact { width: 40px; height: 57px; min-width
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .accountMethods { width: 100%; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+#accountReauth .settingsHint { margin: 0; text-align: left; }
+.accReauthPassword { margin-top: 6px; }
+.accReauthPassword input:not(.visuallyHidden) { min-height: var(--tap-min); }
 .accountMethods h3, .accountMailPrefs h3 { margin: 0; font-size: var(--fs-label); color: var(--text-muted); }
 /* Year-review mail consent: a switch row like the settings sheet, same heading as "Anmeldewege". */
 .accountMailPrefs { width: 100%; margin: 4px 0 8px; text-align: left; }
@@ -4047,7 +4050,7 @@ html[data-uiscale="xlarge"] .card-compact { width: 40px; height: 57px; min-width
 /* The dialog is a light card (--card-bg / --card-ink). The fields used the
    page's --text, which is LIGHT in the dark themes - typed text was nearly
    invisible, and a prefilled name looked like a placeholder. */
-#accountLoginForm input, #accountRegisterForm input, #accountCodeForm input, #accSetPasswordForm input {
+#accountLoginForm input, #accountRegisterForm input, #accountCodeForm input, #accSetPasswordForm input, #accountReauth input {
   background: rgba(0, 0, 0, 0.04); /* fallback: iOS < 16.2 has no color-mix */
   background: color-mix(in srgb, var(--card-ink) 4%, transparent);
   color: var(--card-ink);

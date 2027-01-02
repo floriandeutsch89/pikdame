@@ -96,7 +96,8 @@ node .claude/skills/ui-shots/scripts/ui-shots.js --out <dir> \
   of the account sheet. (The step-up page and `/admin` itself are no mock
   scenes: they need a real admin session.) `account-top` shoots the sheet as
   it opens (name, address, its status), `account-setup` the same right after
-  confirming (no sign-in method yet); `--email <address>` sets the mock
+  confirming (no sign-in method yet), `account-confirm` the confirmation
+  before a sign-in method changes; `--email <address>` sets the mock
   address (a long one tests the "…"), `--unconfirmed` marks it not confirmed.
 - **English:** `--lang en` shoots the English client; check it whenever a
   new label could outgrow its box. `--ui-scale large|xlarge`: the larger type

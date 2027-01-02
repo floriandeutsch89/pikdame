@@ -56,7 +56,10 @@ Passwords with scrypt + salt and constant-time comparisons, **double opt-in
 for accounts** (registration sends a confirmation mail, the link expires
 after 48 h, login is refused until the address is confirmed, and expired
 unconfirmed accounts are purged so they cannot block a name or address
-forever), IP rate limits on the join and account APIs, session caps in total and per
+forever), sign-in tokens stored only as a SHA-256, **a recent sign-in or
+confirmation** (passkey or password, 10 minutes; 5 refused ones per account
+lock for 15 minutes) before a passkey or the password is added, changed or
+removed, every other sign-in ended by a password change, IP rate limits on the join and account APIs, session caps in total and per
 visitor network (`PIKDAME_MAX_SESSIONS`, `PIKDAME_MAX_SESSIONS_PER_NETWORK`), name
 protection for verified accounts, atomic file persistence, parameterized
 SQL queries against PostgreSQL, process-level

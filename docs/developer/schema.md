@@ -183,6 +183,16 @@ one player, so the second account stays unlinked and the link pass logs it.
 | `webauthn_credentials` | `credential_id`, `credential_name`, `sign_count` (the WebAuthn signature counter), instants as `TIMESTAMPTZ`, `updated_at` |
 | `season_finals`, `season_results`, `season_meta` | `finalized_at TIMESTAMPTZ`; `updated_at` (`seen` changes); `meta_key`, `meta_value` |
 
+`017_login_session_hashes.sql` keeps only the SHA-256 of a sign-in token
+(`login_sessions.session_token_hash`, the same hash as
+`admin_sessions.login_session_hash`), so a copy of the database holds no usable
+sign-in. `login_sessions.authenticated_at` is when the person last proved who
+they are: the sign-in itself, later a confirmation (`/api/reauth/verify`).
+Adding or removing a passkey and setting or removing the password need one of
+the last 10 minutes. It belongs to the sign-in, not the account: a confirmation
+on one device does not open the others. A new or removed password deletes the
+account's other `login_sessions` and the `admin_sessions` that came from them.
+
 `PgAccountStore` passes `new Date(…)` and returns `getTime()`, so its API and
 the game logic keep milliseconds; expiry is still decided by the app's clock.
 
@@ -195,7 +205,7 @@ writer, `scripts/admin-role.js` its break-glass front end.
 | Table | What it holds | Why so |
 | --- | --- | --- |
 | `user_roles (user_id, role_name, grant_source, granted_at)` | one row per grant: `role_name` `admin`, `grant_source` `env` (`PIKDAME_ADMINS`, synced on every start) or `cli` | a table, not `users.is_admin`: the source decides who may take the role away (the start sync removes only `env` rows, the CLI only `cli` rows and refuses while an `env` row exists); rows exist only for the few admins, `ON DELETE CASCADE` ends the role with the account, and a second role is a `CHECK` change |
-| `admin_sessions (session_token_hash, user_id, login_session_hash, step_up_method, created_at, last_seen_at)` | an admin sign-in after a step-up: the SHA-256 of the cookie value, the SHA-256 of the game sign-in it came from | no raw token stored (unlike `login_sessions`); idle (15 min, `last_seen_at`) and absolute (8 h, `created_at`) expiry by the app clock; signing out of the game deletes by `login_session_hash`; `last_seen_at` is the only column that changes and doubles as `updated_at` |
+| `admin_sessions (session_token_hash, user_id, login_session_hash, step_up_method, created_at, last_seen_at)` | an admin sign-in after a step-up: the SHA-256 of the cookie value, the SHA-256 of the game sign-in it came from | no raw token stored (like `login_sessions` since `017`); idle (15 min, `last_seen_at`) and absolute (8 h, `created_at`) expiry by the app clock; signing out of the game deletes by `login_session_hash`; `last_seen_at` is the only column that changes and doubles as `updated_at` |
 | `admin_audit_events (id, occurred_at, user_id, user_name, action, action_target, details JSONB, client_network CIDR)` | who did what in the admin area, 365 days | `user_id` is `ON DELETE SET NULL` and `user_name` a copy, so the trail outlives the account; `client_network` is the address cut to `/24` or `/48` by PostgreSQL (`network(set_masklen(…))`), never the full address; `action_target`, not a bare `target`; `details` is free-form context for the page only, never queried inside |
 
 The role is read on every admin request (one query joins the session, the

@@ -9777,6 +9777,7 @@
   }
   el('accountBtn').addEventListener('click', () => {
     setAccountStatus('');
+    if (endReauth) endReauth(false); // left open when the sheet was closed
     el('accountOverlay').classList.remove('hidden');
     preparePasskeyUi().catch(() => {});
     if (accountUsername) renderLoginMethods().catch(() => {});
@@ -10083,7 +10084,8 @@
       del.className = 'linkBtn';
       del.textContent = L('Entfernen', 'Remove');
       confirmByTap(del, L('Wirklich?', 'Sure?'), async () => {
-        const r = await accountApi('/api/passkey/delete', { token: accountToken(), id: pk.id });
+        const r = await changeSignIn('/api/passkey/delete', { id: pk.id });
+        if (r.cancelled) return;
         if (r.error) return setAccountStatus(trs(r.error), true);
         setAccountStatus(L('Passkey entfernt.', 'Passkey removed.'));
         renderLoginMethods().catch(() => {});
@@ -10115,6 +10117,79 @@
       ? L('Abgemacht: Ende Dezember schickt dir die Katze deinen Jahresrückblick.', 'Deal: at the end of December the cat mails you your year review.')
       : L('Kein Jahresrückblick per Mail mehr.', 'No more year review by mail.'));
   });
+  // --- Confirming who you are before a sign-in method changes -------------------
+  /** A note that says what to do next must be seen: the status line sits below the fold. */
+  function nextStep(text, icon) {
+    setAccountStatus(text, false, icon);
+    try { el('accountStatus').scrollIntoView({ block: 'nearest' }); } catch (e) { /* cosmetic */ }
+  }
+  let endReauth = null; // set while the form is open: closes it with the outcome
+  /** Shows the form in place of the methods; resolves true once confirmed. */
+  async function confirmIdentity() {
+    const how = await accountApi('/api/reauth/start', { token: accountToken() });
+    if (!how.ok) { setAccountStatus(trs(how.error), true); return false; }
+    const passkey = !!how.passkey && passkeysUsable;
+    el('accReauthPasskeyBtn').classList.toggle('hidden', !passkey);
+    el('accReauthPassword').classList.toggle('hidden', !how.hasPassword);
+    el('accReauthPasswordBtn').classList.toggle('btn-primary', !passkey);
+    el('accReauthPasswordBtn').classList.toggle('btn-secondary', passkey);
+    el('accReauthUser').value = accountUsername || '';
+    el('accReauthPass').value = '';
+    setAccountStatus('');
+    const covered = [el('accountSetup'), el('accountMethods')].filter((box) => !box.classList.contains('hidden'));
+    for (const box of covered) box.classList.add('hidden');
+    el('accountReauth').classList.remove('hidden');
+    try { el('accountReauth').scrollIntoView({ block: 'nearest' }); } catch (e) { /* cosmetic */ }
+    return new Promise((resolve) => {
+      endReauth = (confirmed) => {
+        endReauth = null;
+        el('accReauthPass').value = '';
+        el('accountReauth').classList.add('hidden');
+        for (const box of covered) box.classList.remove('hidden');
+        resolve(confirmed);
+      };
+    });
+  }
+  /** An account call that changes a sign-in method: asks for a confirmation when the server
+   *  wants one, then repeats the call. { cancelled: true } = not confirmed. */
+  async function changeSignIn(path, body) {
+    const call = () => accountApi(path, { token: accountToken(), ...body });
+    const r = await call();
+    if (r.reason !== 'reauth') return r;
+    return (await confirmIdentity()) ? call() : { cancelled: true };
+  }
+  async function finishReauth(proof) {
+    const r = await accountApi('/api/reauth/verify', { token: accountToken(), ...proof });
+    if (r.error) return setAccountStatus(trs(r.error), true);
+    setAccountStatus('');
+    if (endReauth) endReauth(true);
+  }
+  el('accountReauth').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    finishReauth({ password: el('accReauthPass').value }).catch(() => {});
+  });
+  el('accReauthPasskeyBtn').addEventListener('click', async () => {
+    try {
+      // A fresh request per tap: the one from opening the form may have expired.
+      const how = await accountApi('/api/reauth/start', { token: accountToken() });
+      if (!how.ok || !how.passkey) return setAccountStatus(trs(how.error || ''), true);
+      const response = await window.SimpleWebAuthnBrowser.startAuthentication({ optionsJSON: how.passkey.options });
+      await finishReauth({ flowId: how.passkey.flowId, response });
+    } catch (e) {
+      setAccountStatus(passkeyCancelled(e) ? L('Abgebrochen.', 'Cancelled.') : L('Der Passkey konnte nicht geprüft werden.', 'The passkey could not be verified.'), !passkeyCancelled(e));
+    }
+  });
+  el('accReauthLinkBtn').addEventListener('click', async () => {
+    const r = await accountApi('/api/login-link', { usernameOrEmail: accountUsername });
+    if (r.error) return setAccountStatus(trs(r.error), true);
+    nextStep(L('Ein Anmelde-Link ist unterwegs (15 Minuten gültig). Öffne ihn auf diesem Gerät, dann geht es hier weiter.',
+      'A sign-in link is on its way (valid for 15 minutes). Open it on this device to continue here.'));
+  });
+  el('accReauthCancelBtn').addEventListener('click', () => {
+    setAccountStatus('');
+    if (endReauth) endReauth(false);
+  });
+
   el('accAddPasskeyBtn').addEventListener('click', () => addPasskey());
   el('accSetupPasskeyBtn').addEventListener('click', () => addPasskey());
   el('accSetupPasswordBtn').addEventListener('click', () => {
@@ -10127,6 +10202,11 @@
     if (!lib) return;
     try {
       const opt = await accountApi('/api/passkey/add/options', { token: accountToken() });
+      if (opt.reason === 'reauth') {
+        // iOS opens a passkey prompt only right after a tap: confirmed first, then a new tap.
+        if (await confirmIdentity()) nextStep(L('Bestätigt. Leg jetzt deinen Passkey an.', 'Confirmed. Now add your passkey.'), 'check');
+        return;
+      }
       if (opt.error) return setAccountStatus(trs(opt.error), true);
       const response = await lib.startRegistration({ optionsJSON: opt.options });
       const r = await accountApi('/api/passkey/add/verify', { token: accountToken(), flowId: opt.flowId, response });
@@ -10149,17 +10229,23 @@
   });
   el('accSetPasswordForm').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const r = await accountApi('/api/password/set', { token: accountToken(), password: el('accNewPass').value });
+    const r = await changeSignIn('/api/password/set', { password: el('accNewPass').value });
+    if (r.cancelled) return;
     if (r.error) return setAccountStatus(trs(r.error), true);
     el('accNewPass').value = '';
     el('accSetPasswordForm').classList.add('hidden');
-    setAccountStatus(L('Passwort gespeichert.', 'Password saved.'), false, 'check');
+    setAccountStatus(r.otherSessions > 0
+      ? L('Passwort gespeichert. Auf allen anderen Geräten bist du jetzt abgemeldet.', 'Password saved. You are now signed out on all other devices.')
+      : L('Passwort gespeichert.', 'Password saved.'), false, 'check');
     renderLoginMethods().catch(() => {});
   });
   confirmByTap(el('accRemovePasswordBtn'), L('Wirklich?', 'Sure?'), async () => {
-    const r = await accountApi('/api/password/remove', { token: accountToken() });
+    const r = await changeSignIn('/api/password/remove', {});
+    if (r.cancelled) return;
     if (r.error) return setAccountStatus(trs(r.error), true);
-    setAccountStatus(L('Passwort entfernt.', 'Password removed.'));
+    setAccountStatus(r.otherSessions > 0
+      ? L('Passwort entfernt. Auf allen anderen Geräten bist du jetzt abgemeldet.', 'Password removed. You are now signed out on all other devices.')
+      : L('Passwort entfernt.', 'Password removed.'));
     renderLoginMethods().catch(() => {});
   });
 
@@ -10167,6 +10253,7 @@
     await accountApi('/api/logout', { token: accountToken() });
     storageRemove(ACC_TOKEN_KEY);
     accountUsername = null;
+    if (endReauth) endReauth(false);
     el('accountMethods').classList.add('hidden');
     el('accountSetup').classList.add('hidden');
     el('accountMailPrefs').classList.add('hidden');

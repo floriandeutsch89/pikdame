@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { Pool } = require('pg');
 const { createPgAccountStore } = require('../game/PgAccountStore');
+const { tokenHash } = require('../game/AdminAccess');
 const { testDatabaseUrl } = require('./helpers/test-db');
 
 /** A store on a fresh schema; sql() reads and writes it directly. */
@@ -373,4 +374,41 @@ test('AccountStore: no synchronous password hashing in the server code', () => {
   const files = ['server.js', ...fs.readdirSync(path.join(root, 'game')).filter((f) => f.endsWith('.js')).map((f) => path.join('game', f))];
   const hits = files.filter((f) => /scryptSync|pbkdf2Sync/.test(fs.readFileSync(path.join(root, f), 'utf8')));
   assert.deepStrictEqual(hits, []);
+});
+
+test('AccountStore: only the hash of a sign-in token is stored, and the hash signs nobody in', async () => {
+  const { store, sql, close } = fresh();
+  await store.verifyEmail((await store.register('Flo', 'flo@example.com', 'geheim123')).verifyToken);
+  const { token } = await store.login('Flo', 'geheim123');
+  const [row] = await sql('SELECT * FROM login_sessions');
+  assert.equal(row.session_token_hash, tokenHash(token), 'the same hash as admin_sessions.login_session_hash');
+  assert.ok(!JSON.stringify(row).includes(token));
+  assert.equal(await store.sessionUser(row.session_token_hash), null);
+  assert.equal((await store.sessionUser(token)).username, 'Flo');
+  await close();
+});
+
+test('AccountStore: a new or removed password ends every other sign-in of the account, admin sessions included', async () => {
+  const { store, sql, close } = fresh();
+  for (const name of ['Flo', 'Eva']) await store.verifyEmail((await store.register(name, `${name}@example.com`, 'geheim123')).verifyToken);
+  const signIn = async (name, pw = 'geheim123') => (await store.login(name, pw)).token;
+  const [mine, other, eva] = [await signIn('Flo'), await signIn('Flo'), await signIn('Eva')];
+  const { id } = await store.accountForSession(mine);
+  for (const t of [mine, other]) {
+    await sql(`INSERT INTO admin_sessions (session_token_hash, user_id, login_session_hash, step_up_method, created_at, last_seen_at)
+      VALUES ($1, $2, $3, 'password', now(), now())`, [tokenHash(`admin-${t}`), id, tokenHash(t)]);
+  }
+  const live = async (...tokens) => Promise.all(tokens.map(async (t) => !!(await store.sessionUser(t))));
+
+  assert.ok((await store.setPassword(id, 'kurz', mine)).error);
+  assert.deepEqual(await live(mine, other, eva), [true, true, true], 'a refused password changes nothing');
+  assert.deepEqual(await store.setPassword(id, 'neues-passwort', mine), { ok: true, otherSessions: 1 });
+  assert.deepEqual(await live(mine, other, eva), [true, false, true]);
+  assert.deepEqual((await sql('SELECT login_session_hash AS h FROM admin_sessions')).map((r) => r.h), [tokenHash(mine)]);
+
+  const again = await signIn('Flo', 'neues-passwort');
+  await store.addCredential(id, { id: 'pk', publicKey: Buffer.from([1]), counter: 0, transports: [], name: 'iPhone' });
+  assert.deepEqual(await store.removePassword(id, mine), { ok: true, otherSessions: 1 });
+  assert.deepEqual(await live(mine, again, eva), [true, false, true]);
+  await close();
 });

@@ -48,6 +48,8 @@ function randomToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
+const sha256hex = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
+
 /** A Date `ms` from now (the app clock decides expiry, as before the TIMESTAMPTZ move). */
 const fromNow = (ms) => new Date(Date.now() + ms);
 const msOf = (d) => (d ? d.getTime() : null);
@@ -220,32 +222,48 @@ function createPgAccountStore(db) {
       const match = stored.length === candidate.length && crypto.timingSafeEqual(stored, candidate);
       if (!row || !match) return { error: 'Benutzername/E-Mail oder Passwort ist falsch.' };
       if (!row.email_verified) return { error: 'Bitte zuerst die E-Mail-Adresse bestätigen (Link in der Mail).' };
-      const token = randomToken();
-      // Prune expired sessions on login - failure-tolerant,
-      // housekeeping must never block a login.
-      await pool.query('DELETE FROM login_sessions WHERE created_at < $1', [fromNow(-SESSION_TTL_MS)]).catch(() => {});
-      await pool.query('INSERT INTO login_sessions (session_token, user_id, created_at) VALUES ($1, $2, $3)', [token, row.id, new Date()]);
-      return { ok: true, token, username: row.username };
+      return { ok: true, token: await startSession(row.id), username: row.username };
     } catch (e) {
       console.error('Postgres login failed:', e.message);
       return DB_DOWN;
     }
   }
 
-  async function sessionUser(token) {
+  /** A new sign-in; returns the raw token (only its hash is stored). */
+  async function startSession(userId) {
+    const token = randomToken();
+    // Prune expired sessions - failure-tolerant, housekeeping must never block a login.
+    await pool.query('DELETE FROM login_sessions WHERE created_at < $1', [fromNow(-SESSION_TTL_MS)]).catch(() => {});
+    await pool.query(
+      'INSERT INTO login_sessions (session_token_hash, user_id, created_at, authenticated_at) VALUES ($1, $2, $3, $3)',
+      [sha256hex(token), userId, new Date()]
+    );
+    return token;
+  }
+
+  /** The live sign-in behind a token with its account, or null. Throws when the database is down. */
+  async function liveSession(token) {
     if (!token) return null;
+    await ensureReady();
+    const hash = sha256hex(token);
+    const r = await pool.query(
+      `SELECT u.id, u.username, u.email, u.email_verified, s.created_at, s.authenticated_at
+         FROM login_sessions s JOIN users u ON u.id = s.user_id WHERE s.session_token_hash = $1`,
+      [hash]
+    );
+    const row = r.rows[0];
+    if (!row) return null;
+    if (Date.now() - row.created_at.getTime() > SESSION_TTL_MS) {
+      await pool.query('DELETE FROM login_sessions WHERE session_token_hash = $1', [hash]);
+      return null;
+    }
+    return row;
+  }
+
+  async function sessionUser(token) {
     try {
-      await ensureReady();
-      const r = await pool.query(
-        'SELECT u.id, u.username, u.email, u.email_verified, s.created_at FROM login_sessions s JOIN users u ON u.id = s.user_id WHERE s.session_token = $1',
-        [String(token)]
-      );
-      const row = r.rows[0];
+      const row = await liveSession(token);
       if (!row) return null;
-      if (Date.now() - row.created_at.getTime() > SESSION_TTL_MS) {
-        await pool.query('DELETE FROM login_sessions WHERE session_token = $1', [String(token)]);
-        return null;
-      }
       return { username: row.username, id: Number(row.id), email: row.email, emailVerified: !!row.email_verified };
     } catch (e) {
       console.error('Postgres sessionUser failed:', e.message);
@@ -256,9 +274,21 @@ function createPgAccountStore(db) {
   async function logout(token) {
     try {
       await ensureReady();
-      await pool.query('DELETE FROM login_sessions WHERE session_token = $1', [String(token || '')]);
+      await pool.query('DELETE FROM login_sessions WHERE session_token_hash = $1', [sha256hex(token || '')]);
     } catch (e) {
       console.error('Postgres logout failed:', e.message);
+    }
+  }
+
+  /** The person behind this sign-in proved again who they are (passkey or password). */
+  async function confirmSession(token) {
+    try {
+      await ensureReady();
+      const r = await pool.query('UPDATE login_sessions SET authenticated_at = $2 WHERE session_token_hash = $1', [sha256hex(token || ''), new Date()]);
+      return r.rowCount ? { ok: true } : { error: 'Nicht angemeldet.' };
+    } catch (e) {
+      console.error('Postgres confirmSession failed:', e.message);
+      return DB_DOWN;
     }
   }
 
@@ -581,14 +611,14 @@ function createPgAccountStore(db) {
   }
 
   async function accountForSession(token) {
-    const s = await sessionUser(token);
-    if (!s) return null;
     try {
-      const u = await pool.query('SELECT id, username, email, password_salt, webauthn_user_id, review_mail FROM users WHERE LOWER(username) = LOWER($1)', [s.username]);
+      const s = await liveSession(token);
+      if (!s) return null;
+      const u = await pool.query('SELECT id, username, email, password_salt, webauthn_user_id, review_mail FROM users WHERE id = $1', [s.id]);
       const row = u.rows[0];
       if (!row) return null;
       const c = await pool.query('SELECT * FROM webauthn_credentials WHERE user_id = $1 ORDER BY created_at', [row.id]);
-      return { id: Number(row.id), username: row.username, email: row.email, hasPassword: !!row.password_salt, webauthnUserId: row.webauthn_user_id || null, credentials: c.rows.map(credRow), reviewMail: !!row.review_mail };
+      return { id: Number(row.id), username: row.username, email: row.email, hasPassword: !!row.password_salt, webauthnUserId: row.webauthn_user_id || null, credentials: c.rows.map(credRow), reviewMail: !!row.review_mail, authenticatedAt: s.authenticated_at.getTime() };
     } catch (e) {
       console.error('Postgres accountForSession failed:', e.message);
       return null;
@@ -734,13 +764,26 @@ function createPgAccountStore(db) {
     }
   }
 
-  async function setPassword(userId, password) {
+  /** Inside a transaction: ends every sign-in of the account but `keepToken`'s, with the admin
+   *  sessions stepped up from them. Returns how many sign-ins ended. */
+  async function endOtherSessions(c, userId, keepToken) {
+    const keep = sha256hex(keepToken || '');
+    await c.query('DELETE FROM admin_sessions WHERE user_id = $1 AND login_session_hash <> $2', [userId, keep]);
+    return (await c.query('DELETE FROM login_sessions WHERE user_id = $1 AND session_token_hash <> $2', [userId, keep])).rowCount;
+  }
+
+  /** Whoever signed in with the old password is out; `keepToken` = the sign-in making the change. */
+  async function setPassword(userId, password, keepToken) {
     password = String(password || '');
     if (password.length < 8 || password.length > 200) return { error: 'Das Passwort muss mindestens 8 Zeichen lang sein.' };
     try {
       const salt = randomToken();
-      await pool.query('UPDATE users SET password_hash = $2, password_salt = $3, updated_at = now() WHERE id = $1', [userId, await hashPassword(password, salt), salt]);
-      return { ok: true };
+      const hash = await hashPassword(password, salt);
+      const otherSessions = await withTransaction(async (c) => {
+        await c.query('UPDATE users SET password_hash = $2, password_salt = $3, updated_at = now() WHERE id = $1', [userId, hash, salt]);
+        return endOtherSessions(c, userId, keepToken);
+      });
+      return { ok: true, otherSessions };
     } catch (e) {
       console.error('Postgres setPassword failed:', e.message);
       return DB_DOWN;
@@ -765,12 +808,15 @@ function createPgAccountStore(db) {
     }
   }
 
-  async function removePassword(userId) {
+  async function removePassword(userId, keepToken) {
     try {
       const n = await pool.query('SELECT COUNT(*)::int AS n FROM webauthn_credentials WHERE user_id = $1', [userId]);
       if (!n.rows[0].n) return { error: 'Ohne Passkey kann das Passwort nicht entfernt werden - es ist sonst dein letzter Anmeldeweg.' };
-      await pool.query("UPDATE users SET password_hash = $2, password_salt = '', updated_at = now() WHERE id = $1", [userId, Buffer.alloc(0)]);
-      return { ok: true };
+      const otherSessions = await withTransaction(async (c) => {
+        await c.query("UPDATE users SET password_hash = $2, password_salt = '', updated_at = now() WHERE id = $1", [userId, Buffer.alloc(0)]);
+        return endOtherSessions(c, userId, keepToken);
+      });
+      return { ok: true, otherSessions };
     } catch (e) {
       console.error('Postgres removePassword failed:', e.message);
       return DB_DOWN;
@@ -784,17 +830,12 @@ function createPgAccountStore(db) {
       const u = r.rows[0];
       if (!u) return { error: 'Benutzer nicht gefunden.' };
       if (!u.email_verified) return { error: 'Bitte zuerst die E-Mail-Adresse bestätigen (Link in der Mail).' };
-      const token = randomToken();
-      await pool.query('DELETE FROM login_sessions WHERE created_at < $1', [fromNow(-SESSION_TTL_MS)]).catch(() => {});
-      await pool.query('INSERT INTO login_sessions (session_token, user_id, created_at) VALUES ($1, $2, $3)', [token, u.id, new Date()]);
-      return { ok: true, token, username: u.username };
+      return { ok: true, token: await startSession(u.id), username: u.username };
     } catch (e) {
       console.error('Postgres sessionForUser failed:', e.message);
       return DB_DOWN;
     }
   }
-
-  const sha256hex = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
 
   async function createLoginLink(usernameOrEmail, ttlMs = LOGIN_LINK_TTL_MS) {
     try {
@@ -1001,7 +1042,7 @@ function createPgAccountStore(db) {
 
   return {
     backend: 'postgres',
-    register, verifyEmail, login, sessionUser, logout, isRegisteredName,
+    register, verifyEmail, login, sessionUser, logout, confirmSession, isRegisteredName,
     addGameResult, addXp, progressFor, ladder, importProfile, listUsers, deleteUser, renewVerification,
     finalizeSeasons, seasonResultsFor, markSeasonResultSeen,
     validateNewAccount, registerWithoutPassword, verifyAndSignIn, renewSignupCode, verifyCodeAndSignIn, accountForSession, setWebauthnUserId, addCredential,

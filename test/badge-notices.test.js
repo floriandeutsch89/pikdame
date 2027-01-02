@@ -380,7 +380,7 @@ test('server: an account\'s name is claimed only with its login token; a solved 
   await claim(ws, 'Nobody'); // answered: the schema is in place
   const { rows: [user] } = await pool.query(`INSERT INTO users (username, email, password_hash, password_salt, email_verified)
     VALUES ('Ada', 'ada@example.org', '\\x00', '', TRUE) RETURNING id`);
-  await pool.query('INSERT INTO login_sessions (session_token, user_id, created_at) VALUES ($1, $2, now())', ['tok-ada', user.id]);
+  await pool.query('INSERT INTO login_sessions (session_token_hash, user_id) VALUES (encode(sha256($1), \'hex\'), $2)', [Buffer.from('tok-ada'), user.id]);
   const store = createPlayerStore(pool, { legacyFile: null });
   await store.awardBadges('Ada', ['first_win'], { create: true });
 

@@ -160,7 +160,9 @@ passenden Skill festhalten, im selben PR, solange er offen ist.
     Registrierung E-Mail-zuerst: Mail mit 6-stelligem Code (15 min,
     5 Versuche, SHA-256) + Link, beides bestätigt UND meldet an, danach
     Passkey ODER Passwort. Konten dürfen passwortlos sein (`salt = ''`), der
-    letzte Anmeldeweg ist nie löschbar.
+    letzte Anmeldeweg ist nie löschbar. Anmeldewege ändern nur mit frischer Anmeldung
+    (`needFreshAccount`, 10 min je Sitzung, sonst `reason: 'reauth'` → Client `changeSignIn`);
+    Passwort neu/weg beendet alle anderen Sitzungen. Tokens nur als SHA-256 speichern.
   - Admin = Kontorolle aus `PIKDAME_ADMINS`/CLI (`scripts/admin-role.js`) +
     Passkey-Step-up (sonst Passwort), eigene Cookie-Sitzung; nie per UI/WS
     vergebbar, Rolle bei jeder Anfrage neu geprüft (`AdminAccess.js`, `AdminStore.js`).

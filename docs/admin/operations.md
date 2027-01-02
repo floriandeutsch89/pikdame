@@ -247,6 +247,20 @@ ALTER TABLE challenge_attempts ALTER COLUMN player_id SET NOT NULL;
 ALTER TABLE play_attempts ALTER COLUMN player_id SET NOT NULL;
 ```
 
+**Rolling back past the hashed sign-ins** (migration `017`, always the first
+step before going back further): the old version looks sign-ins up by the raw
+token, which no longer exists. Stop the app, then run this; everyone has to
+sign in again, accounts, passkeys and passwords stay:
+
+```sql
+BEGIN;
+DELETE FROM login_sessions;
+ALTER TABLE login_sessions DROP COLUMN authenticated_at;
+ALTER TABLE login_sessions RENAME COLUMN session_token_hash TO session_token;
+DELETE FROM schema_migrations WHERE version = 17;
+COMMIT;
+```
+
 **Rolling back past the account conventions** (migration `008`, also needed
 before going back past the profile or Stammtisch move): the old version reads
 the account tables in their old shape. Stop the app, then run in one go

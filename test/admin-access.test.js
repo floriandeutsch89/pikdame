@@ -200,11 +200,11 @@ test('step-up: passkey with user verification, else the password; guests, non-ad
     assert.strictEqual((await req('POST', '/api/login', { json: { username: 'wanda@example.org', password: 'long-password-1' } })).status, 401);
     const db = new Pool({ connectionString: url, max: 2 });
     t.after(() => db.end());
-    await db.query("INSERT INTO login_sessions (session_token, user_id) SELECT 'forged-wanda', id FROM users WHERE username = 'Wanda'");
+    await db.query("INSERT INTO login_sessions (session_token_hash, user_id) SELECT encode(sha256('forged-wanda'), 'hex'), id FROM users WHERE username = 'Wanda'");
     assert.strictEqual((await me({ token: 'forged-wanda' })).isAdmin, false);
     assert.strictEqual((await start('forged-wanda')).json.reason, 'forbidden');
     assert.deepStrictEqual((await db.query("SELECT * FROM user_roles r JOIN users u ON u.id = r.user_id WHERE u.username = 'Wanda'")).rows, []);
-    await db.query("DELETE FROM login_sessions WHERE session_token = 'forged-wanda'");
+    await db.query("DELETE FROM login_sessions WHERE session_token_hash = encode(sha256('forged-wanda'), 'hex')");
 
     // Wanda confirms while the server runs: the role follows without a restart.
     const accounts = createPgAccountStore(url);

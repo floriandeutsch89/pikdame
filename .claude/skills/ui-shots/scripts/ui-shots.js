@@ -47,6 +47,7 @@
 // account (the account sheet: level, season ladder; needs --signed-in),
 // account-top (the same sheet as it opens: name, address, its status; needs --signed-in),
 // account-setup (just confirmed, no sign-in method yet: the "Passkey or password" choice; needs --signed-in),
+// account-confirm (removing a passkey asks for passkey or password first; needs --signed-in),
 // account-admin (the sheet scrolled to its end: the admin link; needs --signed-in --admin),
 // account-mail (its year-review mail switch; needs --signed-in),
 // tower (the Kartenhaus sheet via its tile in "Aufgaben"), tower-detail (a tapped
@@ -955,7 +956,7 @@ async function fanOut() {
         await ctx.route('**/statusz', async (route) => {
           const res = await route.fetch();
           route.fulfill({ response: res, body: JSON.stringify({ ...(await res.json()),
-            ...(SIGNED_IN ? { accountsEnabled: true } : {}), ...(OCCASION ? { occasions } : {}) }) });
+            ...(SIGNED_IN ? { accountsEnabled: true, passkeysEnabled: true } : {}), ...(OCCASION ? { occasions } : {}) }) });
         });
       }
       const page = await ctx.newPage();
@@ -1445,6 +1446,20 @@ async function fanOut() {
           await page.waitForTimeout(200);
           await shot(sc);
           await page.click('#accountCloseBtn');
+        }
+        if (sc === 'account-confirm') {
+          await toStart();
+          const methods = ACCOUNT_API['/api/account/methods'];
+          Object.assign(ACCOUNT_API, {
+            '/api/account/methods': { ...methods, hasPassword: true },
+            '/api/passkey/delete': { error: 'Bitte melde dich zur Sicherheit kurz neu an und versuch es dann noch einmal.', reason: 'reauth' },
+            '/api/reauth/start': { ok: true, hasPassword: true, passkey: { flowId: 'f', options: { challenge: 'eA' } } },
+          });
+          await page.click('#accountBtn'); await page.waitForTimeout(700);
+          await page.click('#passkeyList .linkBtn'); await page.click('#passkeyList .linkBtn'); await page.waitForTimeout(600);
+          await shot(sc);
+          await page.click('#accountCloseBtn');
+          ACCOUNT_API['/api/account/methods'] = methods;
         }
         if (sc === 'account-top' || sc === 'account-setup') {
           await toStart();

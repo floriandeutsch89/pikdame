@@ -492,9 +492,11 @@ const accountApiByIp = new Map(); // ip -> { count, windowStart }
 const ACCOUNT_CHEAP_ENDPOINTS = new Set([
   '/api/me', '/api/ladder', '/api/account/methods',
   '/api/passkey/login/options', '/api/passkey/add/options',
-  '/api/season-result/seen',
+  '/api/season-result/seen', '/api/reauth/start',
 ]);
 const accountCheapByIp = new Map();
+// How long a sign-in or a confirmation allows changing the sign-in methods.
+const REAUTH_MAX_AGE_MS = 10 * 60 * 1000;
 function accountRateLimited(ip, filePath = '') {
   const WINDOW_MS = 10 * 60 * 1000;
   const cheap = ACCOUNT_CHEAP_ENDPOINTS.has(filePath);
@@ -591,6 +593,9 @@ const ADMIN_FAIL_LIMIT = 10;
 const ADMIN_USER_FAIL_LIMIT = 5;
 const ADMIN_GLOBAL_FAIL_LIMIT = 30; // per minute
 let adminGlobalFails = { count: 0, windowStart: 0 };
+// Refused confirmations before a change of sign-in methods, per account: same window and limit, but
+// counted apart - players must not be able to lock the admins out.
+const reauthFailsByUser = new Map();
 // Test mails per IP: the form must not turn the server into a mail cannon.
 const adminMailsByIp = new Map();
 function bump(map, ip, windowMs) {
@@ -1332,8 +1337,47 @@ async function handleAccountRequest(req, res, filePath) {
     if (!acc) sendJson(res, 401, { error: 'Nicht angemeldet.' });
     return acc;
   };
-  if (filePath === '/api/passkey/add/options') {
+  // Ways to sign in change only shortly after a sign-in or a confirmation: a stolen token alone
+  // must not be able to add a passkey or set a password.
+  const needFreshAccount = async () => {
     const acc = await needAccount();
+    if (!acc || Date.now() - acc.authenticatedAt <= REAUTH_MAX_AGE_MS) return acc;
+    sendJson(res, 403, { error: 'Bitte melde dich zur Sicherheit kurz neu an und versuch es dann noch einmal.', reason: 'reauth' });
+    return null;
+  };
+  if (filePath === '/api/reauth/start' || filePath === '/api/reauth/verify') {
+    const acc = await needAccount();
+    if (!acc) return;
+    const byPasskey = !!passkeys && acc.credentials.length > 0;
+    if (filePath === '/api/reauth/start') {
+      const flow = byPasskey ? await passkeys.startStepUp({ credentials: acc.credentials, accountId: acc.id }) : null;
+      return sendJson(res, 200, { ok: true, hasPassword: acc.hasPassword, passkey: flow });
+    }
+    const fails = reauthFailsByUser.get(acc.id);
+    if (fails && Date.now() - fails.windowStart <= ADMIN_FAIL_WINDOW_MS && fails.count >= ADMIN_USER_FAIL_LIMIT) {
+      return sendJson(res, 429, { error: 'Zu viele Fehlversuche - bitte in 15 Minuten erneut versuchen.' });
+    }
+    // Counted before the check, so parallel guesses cannot slip under the limit.
+    bump(reauthFailsByUser, acc.id, ADMIN_FAIL_WINDOW_MS);
+    let failure = null;
+    if (body.flowId) {
+      const r = byPasskey
+        ? await passkeys.finishStepUp(body.flowId, body.response, (id) => accountStore.credentialById(id), acc.id)
+        : { error: 'Der Passkey konnte nicht geprüft werden.' };
+      if (r.error) failure = r.error;
+      else await accountStore.touchCredential(r.credentialId, r.newCounter);
+    } else {
+      const ok = await accountStore.checkPassword(acc.id, body.password);
+      if (ok === null) return sendJson(res, 503, { error: 'Konto-Datenbank ist gerade nicht erreichbar - bitte später erneut versuchen.' });
+      if (!ok) failure = 'Das Passwort stimmt nicht.';
+    }
+    if (failure) return sendJson(res, 401, { error: failure });
+    reauthFailsByUser.delete(acc.id);
+    const r = await accountStore.confirmSession(body.token);
+    return sendJson(res, r.error ? 503 : 200, r);
+  }
+  if (filePath === '/api/passkey/add/options') {
+    const acc = await needFreshAccount();
     if (!acc) return;
     const handle = acc.webauthnUserId || (await accountStore.setWebauthnUserId(acc.id, passkeys.newUserHandle()));
     const r = await passkeys.startRegistration({
@@ -1345,6 +1389,7 @@ async function handleAccountRequest(req, res, filePath) {
     return sendJson(res, 200, { ok: true, flowId: r.flowId, options: r.options });
   }
   if (filePath === '/api/passkey/add/verify') {
+    // No second freshness check: only add/options starts a flow, and it lives 5 minutes.
     const acc = await needAccount();
     if (!acc) return;
     const r = await passkeys.finishRegistration(body.flowId, body.response);
@@ -1356,7 +1401,7 @@ async function handleAccountRequest(req, res, filePath) {
     return sendJson(res, 200, { ok: true });
   }
   if (filePath === '/api/passkey/delete') {
-    const acc = await needAccount();
+    const acc = await needFreshAccount();
     if (!acc) return;
     const r = await accountStore.deleteCredential(acc.id, body.id);
     return sendJson(res, r.error ? 400 : 200, r);
@@ -1383,15 +1428,16 @@ async function handleAccountRequest(req, res, filePath) {
     return sendJson(res, r.error ? 503 : 200, r);
   }
   if (filePath === '/api/password/set') {
-    const acc = await needAccount();
+    const acc = await needFreshAccount();
     if (!acc) return;
-    const r = await accountStore.setPassword(acc.id, body.password);
+    const r = await accountStore.setPassword(acc.id, body.password, body.token);
+    if (!r.error) console.log(`[account] Passwort gesetzt: ${acc.username} (${r.otherSessions} andere Anmeldung(en) beendet)`);
     return sendJson(res, r.error ? 400 : 200, r);
   }
   if (filePath === '/api/password/remove') {
-    const acc = await needAccount();
+    const acc = await needFreshAccount();
     if (!acc) return;
-    const r = await accountStore.removePassword(acc.id);
+    const r = await accountStore.removePassword(acc.id, body.token);
     return sendJson(res, r.error ? 400 : 200, r);
   }
   // ---------------- E-mail login link ----------------
@@ -1494,7 +1540,7 @@ const ipCleanupTimer = setInterval(() => {
   for (const [ip, entry] of accountApiByIp) {
     if (now - entry.windowStart > 10 * 60 * 1000) accountApiByIp.delete(ip);
   }
-  for (const map of [adminFailsByIp, adminFailsByUser, adminMailsByIp]) {
+  for (const map of [adminFailsByIp, adminFailsByUser, adminMailsByIp, reauthFailsByUser]) {
     for (const [key, entry] of map) if (now - entry.windowStart > ADMIN_FAIL_WINDOW_MS) map.delete(key);
   }
 }, 5 * 60 * 1000);

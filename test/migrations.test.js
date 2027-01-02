@@ -389,3 +389,23 @@ test('migration badge notices: badges from before count as shown without a rewri
   assert.deepStrictEqual(await store.awardBadges('Ada', ['pd_laid']), ['pd_laid']);
   assert.deepStrictEqual((await store.claimBadgeNotices('Ada')).map((b) => b.id), ['pd_laid'], 'a new one starts unannounced');
 });
+
+test('migration login session hashes: existing sign-ins keep working, only their hash is left', async (t) => {
+  const { url, pool, rows } = await withPool(t);
+  const version = loadMigrations().find((m) => m.name === 'login_session_hashes').version;
+  await migrate(pool, { dir: filesUpTo(version - 1) });
+  await pool.query(`INSERT INTO users (username, email, password_hash, password_salt, email_verified)
+    VALUES ('Ada', 'ada@example.org', '\\x00', '', TRUE)`);
+  const token = 'ab'.repeat(32);
+  const since = new Date(Date.now() - 5 * 86400e3);
+  await pool.query('INSERT INTO login_sessions (session_token, user_id, created_at) SELECT $1, id, $2 FROM users', [token, since]);
+
+  assert.deepStrictEqual(await migrate(pool, { dir: filesUpTo(version) }), [version]);
+  const [row] = await rows('SELECT * FROM login_sessions');
+  assert.ok(!JSON.stringify(row).includes(token), 'the raw token is gone');
+  const store = createPgAccountStore(url);
+  t.after(() => store.close());
+  const account = await store.accountForSession(token);
+  assert.strictEqual(account.username, 'Ada', 'still signed in');
+  assert.strictEqual(account.authenticatedAt, since.getTime(), 'an old sign-in is not a fresh one');
+});

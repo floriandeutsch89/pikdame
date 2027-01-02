@@ -926,6 +926,22 @@
                in der namensbasierten Statistik. -->
           <div id="accountLevelBox" class="levelBox hidden"></div>
           <div id="ladderBox" class="ladderBox hidden"></div>
+          <!-- Before a sign-in method changes (/api/reauth): in place of the methods until confirmed. -->
+          <form id="accountReauth" class="accountMethods hidden" action="/api/reauth/verify" method="post" novalidate>
+            <h3>Kurz bestätigen</h3>
+            <p class="settingsHint">Zum Schutz deines Kontos: Zeig kurz, dass du es bist. Danach kannst du 10 Minuten lang deine Anmeldewege ändern.</p>
+            <button id="accReauthPasskeyBtn" type="button" class="btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><span>Mit Passkey bestätigen</span></button>
+            <div id="accReauthPassword" class="accReauthPassword">
+              <input type="text" name="username" id="accReauthUser" autocomplete="username" class="visuallyHidden" tabindex="-1" aria-hidden="true" />
+              <label class="fieldLabel" for="accReauthPass">Passwort</label>
+              <input id="accReauthPass" name="password" type="password" autocomplete="current-password" />
+              <button id="accReauthPasswordBtn" type="submit" class="btn-secondary">Bestätigen</button>
+            </div>
+            <span class="codeActions">
+              <button id="accReauthLinkBtn" type="button" class="linkBtn">Anmelde-Link per E-Mail</button>
+              <button id="accReauthCancelBtn" type="button" class="linkBtn">Abbrechen</button>
+            </span>
+          </form>
           <!-- Sign-in methods: passkeys and/or a password, at least one stays. -->
           <div id="accountMethods" class="accountMethods hidden">
             <h3>Anmeldewege</h3>

@@ -112,6 +112,13 @@ the first start, each under its own marker; a floor or a year the new version
 already wrote keeps its row (the file is older). Games an old container counts
 into `years.json` during the deploy are not imported afterwards.
 
+`017_login_session_hashes.sql` replaces the sign-in tokens in `login_sessions`
+by their SHA-256 (`session_token` → `session_token_hash`), hashed in place so
+everyone stays signed in, and adds `authenticated_at` (see {doc}`schema`). An
+old container still running during the deploy can no longer read sign-ins, and a
+client that opens the page there loses its sign-in, as with `008`: stop the old
+container first (Compose `up -d`, Kubernetes `Recreate`).
+
 ## Rules
 
 - **Forward-only.** There are no down migrations; undo a change with a new file.
