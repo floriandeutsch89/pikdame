@@ -19,6 +19,10 @@ const DEFAULTS = {
   // alte Limit GENAU auf dem Zielwert, d. h. die 201. Partie wurde bereits
   // abgewiesen. Mit 500 ist Luft nach oben; per PIKDAME_MAX_SESSIONS anpassbar.
   maxSessions: 500,
+  // Live sessions one visitor network may have opened (`openedFrom`): a family or a club evening fits.
+  maxSessionsPerNetwork: 20,
+  // A table nobody sits at and nobody plays may make room for a new one of the same network after this.
+  replaceableAfterMs: 60 * 1000,
   // Session ohne verbundene Spieler wird nach dieser Inaktivität entfernt.
   emptySessionTtlMs: 30 * 60 * 1000, // 30 Minuten
   // Harte Obergrenze, selbst wenn noch jemand verbunden ist (hängende Sockets).
@@ -75,7 +79,29 @@ class SessionRegistry {
     try { this.onRemove(session); } catch (e) { /* never blocks the cleanup */ }
   }
 
+  /** Nobody connected, no match running, idle for a moment (a join may still be under way). */
+  _isReplaceable(session) {
+    const phase = session.game && session.game.phase;
+    if (phase !== 'lobby' && phase !== 'gameOver' && phase !== 'abandoned') return false;
+    if (this.now() - session.lastActivity < this.options.replaceableAfterMs) return false;
+    return ![...session.sockets.values()].some((ws) => ws && ws.readyState === 1);
+  }
+
+  /** True when `network` may open one more session; gives up its oldest replaceable one if needed. */
+  _hasRoomFor(network) {
+    const own = [...this.sessions.values()].filter((s) => s.openedFrom === network);
+    if (own.length < this.options.maxSessionsPerNetwork) return true;
+    const oldest = own.filter((s) => this._isReplaceable(s)).sort((a, b) => a.lastActivity - b.lastActivity)[0];
+    if (!oldest) return false;
+    this.delete(oldest.code);
+    return true;
+  }
+
+  /** @param {object} extra - session fields; `openedFrom` (networkKey, null = unknown) counts towards the network's limit. */
   create(extra = {}) {
+    if (extra.openedFrom && !this._hasRoomFor(extra.openedFrom)) {
+      return { error: 'Von deinem Anschluss sind gerade sehr viele Spiele offen - bitte beende erst eines davon.' };
+    }
     if (this.sessions.size >= this.options.maxSessions) {
       return { error: 'Der Server ist derzeit voll - bitte später erneut versuchen.' };
     }

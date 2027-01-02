@@ -27,6 +27,7 @@ const ENV_NOTES = {
   PORT: 'HTTP/WebSocket port the server listens on.',
   PIKDAME_DATA_DIR: 'Directory for all persistent data (profiles, stats, accounts, session snapshot). Point this at your mounted volume.',
   PIKDAME_MAX_SESSIONS: 'Maximum number of concurrent games. Beyond it, new games are rejected with "server full".',
+  PIKDAME_MAX_SESSIONS_PER_NETWORK: 'Open games one visitor network (IPv4 address or IPv6 /64) may have created. At the limit its oldest table that nobody sits at makes room; only when there is none, a new game is refused. Internal addresses (LAN, containers) are not counted: behind a relay they stand for every visitor.',
   PIKDAME_PUBLIC_MODE: 'Set to `1` on a public server: no player profiles are persisted and the lobby shows no player list. Anonymous global stats are still counted.',
   PIKDAME_ACCOUNTS: 'Set to `0` to disable user accounts entirely (pure guest play).',
   PIKDAME_DATABASE_URL: 'PostgreSQL connection string. **Required**: without it the server does not start.',

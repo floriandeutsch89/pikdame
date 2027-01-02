@@ -25,6 +25,7 @@ generated from the source, so it cannot go stale.
 | `PIKDAME_LOG_GAMES` | — | Set to `1` to log human moves to JSONL for imitation learning. |
 | `PIKDAME_LOG_PATH` | `<app>/data` | Where the move log is written. |
 | `PIKDAME_MAX_SESSIONS` | `500` | Maximum number of concurrent games. Beyond it, new games are rejected with "server full". |
+| `PIKDAME_MAX_SESSIONS_PER_NETWORK` | `20` | Open games one visitor network (IPv4 address or IPv6 /64) may have created. At the limit its oldest table that nobody sits at makes room; only when there is none, a new game is refused. Internal addresses (LAN, containers) are not counted: behind a relay they stand for every visitor. |
 | `PIKDAME_MODELS_DIR` | `models/` inside the image | Where the `.onnx` model files live. Override it to mount models on a volume and swap them without rebuilding the image. Default: the `models/` folder in the image. |
 | `PIKDAME_ONNX` | — | Three-valued. **Unset = auto**: the trained ONNX bot policy is used whenever the runtime and the models are both present, and silently falls back to the heuristic where they are not. `1` forces it on (and says so loudly if it cannot be honoured), `0` forces the heuristic. See {doc}`onnx`. |
 | `PIKDAME_ONNX_THREADS` | `0` | ONNX intra-op threads per session. Unset = the runtime default; the Kartenhaus deal worker sets `1` for itself (throttled). |

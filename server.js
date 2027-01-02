@@ -47,6 +47,7 @@ const { createYearStatsStore } = require('./game/YearStatsStore');
 const { buildReview, isReviewSeason, yearOf, stammtischBreakdown } = require('./game/YearReview');
 const { createYearReviewMailer, composeReviewMail, sampleReview, REVIEW_MAIL_CONSENT_VERSION } = require('./game/YearReviewMail');
 const { SessionRegistry, sanitizeName } = require('./game/SessionRegistry');
+const { networkKey } = require('./game/ClientNetwork');
 const { isRecordWinner } = require('./game/Teams');
 const { createPlayEvents, attemptEvent, attemptOpen, nameKey } = require('./game/PlayEvents');
 const { createPuzzleAttempts } = require('./game/PuzzleAttempts');
@@ -1667,6 +1668,7 @@ const registry = new SessionRegistry((session) => {
   });
 }, {
   maxSessions: Number(process.env.PIKDAME_MAX_SESSIONS) || 500,
+  maxSessionsPerNetwork: Number(process.env.PIKDAME_MAX_SESSIONS_PER_NETWORK) || 20,
   // A table removed with its solo attempt still open (idle, 24 h limit): abandoned.
   onRemove: (session) => session.game && session.game.abandonAttempt('expired'),
 });
@@ -2225,6 +2227,7 @@ wss.on('connection', (ws, req) => {
   // (handlers run concurrently; a move right after a resume was refused).
   let pendingJoin = null;
   const ip = clientIp(req);
+  const openSession = (extra = {}) => registry.create({ ...extra, openedFrom: networkKey(ip) });
 
   // Heartbeat-Buchhaltung: Browser antworten auf Protokoll-Pings automatisch.
   ws.isAlive = true;
@@ -2298,6 +2301,12 @@ wss.on('connection', (ws, req) => {
     }
   });
 
+  function disconnectSeat(from, seatId) {
+    from.sockets.delete(seatId);
+    from.game.markDisconnected(seatId);
+    from.game.broadcastState();
+  }
+
   async function joinSession(targetSession, msg) {
     // PROGRESS PROTECTION: a name belonging to a verified account may only
     // be used with a valid login token - otherwise anyone could hijack an
@@ -2365,9 +2374,11 @@ wss.on('connection', (ws, req) => {
         return false;
       }
     }
+    const previous = { session, playerId };
     playerId = wantsExistingSeat ? msg.playerId : `p-${crypto.randomBytes(9).toString('base64url')}`;
     const player = targetSession.game.addOrReconnectPlayer(playerId, sanitizeName(msg.name));
     if (!player) {
+      playerId = previous.playerId;
       sendError(ws, 'Tisch ist voll.');
       return false;
     }
@@ -2392,6 +2403,11 @@ wss.on('connection', (ws, req) => {
     session = targetSession;
     session.sockets.set(playerId, ws);
     registry.touch(session);
+    // One connection, one seat: the one it held before counts as disconnected.
+    const moved = previous.session !== session || previous.playerId !== playerId;
+    if (previous.session && moved && previous.session.sockets.get(previous.playerId) === ws) {
+      disconnectSeat(previous.session, previous.playerId);
+    }
     const stammtisch = session.stammtisch && table ? table : null;
     // A new evening at the Stammtisch: the last match's winner deals again
     // (the host can still pick someone else; a rematch sets it itself).
@@ -2451,7 +2467,7 @@ wss.on('connection', (ws, req) => {
       // die Starthand alles Wichtige zeigt - vier Dreien (erster Satz), drei
       // Damen INKLUSIVE Pik Dame (auslegen bringt +100 statt -100) und genau
       // einen Joker. So sind die Lehrmomente kuratiert statt erhofft.
-      const created = registry.create({
+      const created = openSession({
         deckSeed: GameManager.TUTORIAL_SEED,
         tutorialMode: true,
         // Abgebrochenes Solo-Spiel: Sitzung sofort weg, damit sie auch nicht
@@ -2461,6 +2477,7 @@ wss.on('connection', (ws, req) => {
       if (created.error) return sendError(ws, created.error);
       const ok = await joinSession(created.session, msg);
       if (ok) created.session.game.startTutorialRound();
+      else registry.delete(created.session.code);
       return;
     }
     if (msg.type === 'startChallenge') {
@@ -2484,7 +2501,7 @@ wss.on('connection', (ws, req) => {
         }
       }
       if (refusal) return sendError(ws, refusal);
-      const created = registry.create({
+      const created = openSession({
         deckSeed: seedForDate(date),
         challengeDate: date,
         onAbandon: (code) => registry.delete(code),
@@ -2548,7 +2565,7 @@ wss.on('connection', (ws, req) => {
       }
       // Never an unproven deal: a floor still being built (or without one this month) stays closed.
       if (cfg.seed == null) return sendError(ws, 'Diese Etage wird gerade gebaut - schau bald wieder vorbei.');
-      const created = registry.create({ deckSeed: cfg.seed, towerStage: cfg.stage, towerMonth: month, onAbandon: (code) => registry.delete(code) });
+      const created = openSession({ deckSeed: cfg.seed, towerStage: cfg.stage, towerMonth: month, onAbandon: (code) => registry.delete(code) });
       if (created.error) return sendError(ws, created.error);
       const ok = await joinSession(created.session, msg);
       if (!ok) { registry.delete(created.session.code); return; }
@@ -2679,12 +2696,12 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (msg.type === 'createSession') {
-      const created = registry.create();
+      const created = openSession();
       if (created.error) return sendError(ws, created.error);
       applyTablePrefs(created.session.game, msg.tablePrefs);
       // "2 gegen 2" from the start (the start-screen tile): the lobby opens with the mode on.
       if (msg.teamMode === true) created.session.game.setTeamMode(true);
-      await joinSession(created.session, msg);
+      if (!await joinSession(created.session, msg)) registry.delete(created.session.code);
       return;
     }
     if (msg.type === 'createStammtisch') {
@@ -2699,7 +2716,7 @@ wss.on('connection', (ws, req) => {
       }
       const founded = await stammtischStore.create(msg.stammtischName, sanitizeName(msg.name), Date.now(), owner);
       if (founded.error) return sendError(ws, founded.error);
-      const created = registry.create({ stammtisch: founded.table.code });
+      const created = openSession({ stammtisch: founded.table.code });
       if (created.error) return sendError(ws, created.error);
       applyTablePrefs(created.session.game, msg.tablePrefs);
       await joinSession(created.session, msg);
@@ -2873,7 +2890,7 @@ wss.on('connection', (ws, req) => {
         if (table) {
           target = findStammtischSession(table.code);
           if (!target) {
-            const created = registry.create({ stammtisch: table.code });
+            const created = openSession({ stammtisch: table.code });
             if (created.error) return sendError(ws, created.error);
             target = created.session;
             applyTablePrefs(target.game, msg.tablePrefs);
@@ -3001,6 +3018,8 @@ wss.on('connection', (ws, req) => {
         if (game.challengeDate) { sendError(ws, 'In der Tages-Challenge gibt es nur einen Versuch pro Tag.'); break; }
         // A new try of a Kartenhaus floor is a fresh session (startTower), with the same deal.
         if (game.towerStage) { sendError(ws, 'Eine Etage startest du über das Kartenhaus neu.'); break; }
+        if (game.phase === 'lobby') break; // someone else at the table was faster
+        if (game.phase !== 'gameOver') { sendError(ws, 'Eine neue Partie gibt es erst, wenn diese zu Ende ist.'); break; }
         game.prepareRematch();
         break;
       }
@@ -3154,9 +3173,7 @@ wss.on('connection', (ws, req) => {
       // noch der aktuelle des Spielers ist.
       const current = session.sockets.get(playerId);
       if (current && current !== ws) return;   // veraltetes close - ignorieren
-      if (current === ws) session.sockets.delete(playerId);
-      session.game.markDisconnected(playerId);
-      session.game.broadcastState();
+      disconnectSeat(session, playerId);
     }
   });
 });

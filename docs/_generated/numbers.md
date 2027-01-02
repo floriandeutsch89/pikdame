@@ -3,7 +3,7 @@
 <div class="pd-stats">
 <div class="pd-stat"><b>110</b><span>cards in the deck</span></div>
 <div class="pd-stat"><b>87</b><span>WebSocket message types</span></div>
-<div class="pd-stat"><b>25</b><span>environment variables, no config file</span></div>
+<div class="pd-stat"><b>26</b><span>environment variables, no config file</span></div>
 <div class="pd-stat"><b>94</b><span>badges to earn</span></div>
 <div class="pd-stat"><b>33</b><span>emotes, unlocked by level</span></div>
 <div class="pd-stat"><b>7</b><span>themes, from felt to grandma's kitchen</span></div>

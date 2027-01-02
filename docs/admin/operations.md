@@ -162,7 +162,8 @@ client therefore cannot make illegal moves. On top of that:
 - **Abuse limits:** per-IP join-failure blocking (session-code brute force),
   per-connection message throttling (~25 msg/s soft, 60 hard close),
   16 KB websocket payload cap, name sanitization, emote whitelist,
-  account-endpoint rate limiting.
+  account-endpoint rate limiting, at most 20 open games per visitor network
+  (`PIKDAME_MAX_SESSIONS_PER_NETWORK`), one seat per connection.
 - **Cost of cheating vs. performance:** all checks are O(1) or O(hand size)
   per action - there is no speculative simulation or per-tick server work,
   so the protections add no measurable load.

@@ -86,3 +86,6 @@ Rolling back: the previous release's compose file still works, its
 - **Every visitor shares one rate limit:** IPv6 relaying, see "Limits" in the
   caddy-crowdsec README. The app's own per-IP limits use the same address
   (`X-Forwarded-For`, `PIKDAME_TRUST_PROXY=1`).
+  The limit on open games (`PIKDAME_MAX_SESSIONS_PER_NETWORK`) leaves relay
+  addresses out, so it then protects nothing for those visitors. Caddy cannot
+  stand in for it: its rate limit counts a WebSocket's connect, not its messages.

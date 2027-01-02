@@ -133,3 +133,57 @@ test('bot planning never mutates the melds it is given (root cause of duplicated
   assert.ok(plan, 'planner returned a plan');
   assert.equal(JSON.stringify(meld), before, 'planBotMelds must not mutate the melds it is given');
 });
+
+/** A playing table with p1 to move and a fixed hand; every other card goes back to the draw pile. */
+function tableWithHand(ids) {
+  const game = new GameManager(() => {});
+  game.maybeRunBotTurn = () => {};
+  game.addOrReconnectPlayer('p1', 'P1');
+  game.addOrReconnectPlayer('p2', 'P2');
+  game.startNewRound();
+  if (game.phase === 'cutting') game.performCut(game.cutterId, 0.5);
+  const deck = createDeck();
+  const take = (id) => deck.splice(deck.findIndex((c) => c.id === id), 1)[0];
+  for (const p of game.players) p.hand = [];
+  game.players[0].hand = ids.map(take);
+  game.players[1].hand = deck.splice(0, 5);
+  game.discardPile = deck.splice(0, 1);
+  game.drawPile = deck;
+  game.retiredJokers = [];
+  game.tableMelds = [];
+  game.currentPlayerIndex = 0;
+  game.turnPhase = 'meld';
+  assert.deepEqual(conservationErrors(game), [], 'the fixture holds the whole deck');
+  return game;
+}
+
+test('a card named more than once in one move is refused and nothing moves', (t) => {
+  const joker = createDeck().find((c) => c.isJoker).id;
+  const game = tableWithHand(['D6-0', 'S6-0', 'SQ-0', 'HQ-0', 'H4-0', 'D4-0', joker, 'H7-0', 'H8-0', 'H9-0', 'H10-0', 'C2-0']);
+  t.after(() => game.destroy());
+  const before = JSON.stringify(game.players[0].hand);
+  for (const ids of [['D6-0', 'D6-0', 'S6-0'], ['SQ-0', 'SQ-0', 'HQ-0'], ['H4-0', 'H4-0', 'D4-0', 'D4-0'], ['H4-0', joker, joker]]) {
+    const r = game.layoutMeld('p1', ids);
+    assert.ok(r.error, `${ids.join(' ')} must be refused: ${JSON.stringify(r)}`);
+    assert.deepEqual(conservationErrors(game), []);
+  }
+  assert.equal(JSON.stringify(game.players[0].hand), before);
+  assert.equal(game.tableMelds.length, 0);
+
+  assert.equal(game.layoutMeld('p1', ['H7-0', 'H8-0', 'H9-0']).ok, true, 'an ordinary meld still works');
+  const meldId = game.tableMelds[0].id;
+  assert.ok(game.layOffCards('p1', meldId, ['H10-0', 'H10-0']).error);
+  assert.ok(game.layOffCards('p1', meldId, [joker, joker]).error);
+  assert.deepEqual(conservationErrors(game), []);
+  for (const bad of [undefined, null, 'H4-0', 7]) assert.ok(game.layoutMeld('p1', bad).error, 'not a list: an error, no crash');
+});
+
+test('reorderPlayers refuses an order that names a seat twice', (t) => {
+  const game = new GameManager(() => {});
+  t.after(() => game.destroy());
+  for (const id of ['a', 'b', 'c']) game.addOrReconnectPlayer(id, id.toUpperCase());
+  const seats = game.players.map((p) => p.id);
+  assert.ok(game.reorderPlayers(seats.map(() => seats[0])).error);
+  assert.deepEqual(game.players.map((p) => p.id), seats, 'nobody lost the seat');
+  assert.equal(game.reorderPlayers([...seats].reverse()).ok, true);
+});

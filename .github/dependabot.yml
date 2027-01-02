@@ -10,6 +10,10 @@
 #
 # npm is GROUPED: one pull request a week instead of one per package. Being
 # behind fails no check (`dependency-check` only runs `npm audit`).
+#
+# cooldown: a new version waits 7 days before it is raised. Minor/patch reach
+# production without a human, and a hijacked release is usually pulled within
+# days. Security updates are never delayed by it.
 version: 2
 updates:
   # --- Application dependencies (ws, pg, esbuild, jsdom) ------------------
@@ -20,6 +24,8 @@ updates:
       day: monday
       time: '03:00'
       timezone: Etc/UTC
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(deps)'
@@ -44,6 +50,8 @@ updates:
       day: monday
       time: '03:00'
       timezone: Etc/UTC
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(docker)'
@@ -62,6 +70,8 @@ updates:
       day: monday
       time: '03:00'
       timezone: Etc/UTC
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(docker)'
@@ -84,6 +94,8 @@ updates:
       day: monday
       time: '03:00'
       timezone: Etc/UTC
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(ci)'
@@ -101,6 +113,8 @@ updates:
       day: monday
       time: '03:00'
       timezone: Etc/UTC
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(mcp)'
