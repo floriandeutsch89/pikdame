@@ -104,6 +104,12 @@ badges do not count as held either, so no share passes 100 %. One aggregate
 query every 15 minutes, cached in the process: no table, no index (it reads
 most of `player_badges`, where a sequential scan is the right plan).
 
+Guests who never chose a name play as "Spieler" plus a random number. After 30
+days without activity (`created_at`, `updated_at` and `last_seen_at` all older)
+`game/GuestCleanup.js` deletes them with everything that cascades, two minutes
+after each start and then every six hours (log: `[guests] …`). Chosen names,
+accounts (confirmed or not) and Stammtisch members or owners are never touched.
+
 ## Stammtische
 
 A Stammtisch is found by its secret `stammtisch_code` (unique, the lookup
@@ -141,9 +147,9 @@ cap now.
 
 A human seat references its player (created like the other stores do). An
 account deleted on the admin page sets `player_id` and `player_name` of its
-seats to NULL: the match stays for the others, the client shows "Gelöschtes
-Konto". Deleting a `players` row unlinks the seats the same way
-(`ON DELETE SET NULL`) but keeps the name.
+seats to NULL: the match stays for the others, the client shows "Ehemaliger
+Spieler". Deleting a `players` row unlinks the seats the same way
+(`ON DELETE SET NULL`) but keeps the name, so the guest cleanup clears it first.
 
 ## Year review and Kartenhaus months
 
@@ -241,6 +247,7 @@ with 48,000 sign-ins, 8,000 passkeys and 48,000 season results; admin access: 3 
 | Tower stars of a player (a month or all), a puzzle day, a day's quests | `players_player_key_key` + children's `_pkey` | nested loop, index scans | 0.02–0.04 |
 | Prune a player's quests (a week) and puzzle days (60 starred) | children's `_pkey` (player_id prefix) | index scan | 0.01–0.1 |
 | Delete a player (cascade) | children's `_pkey`; no `player_id` index on `play_attempts` | the FK trigger scans `play_attempts` | 20 |
+| Idle guests without a chosen name (every 6 h, 50 per transaction) | none (`player_key` is matched by a pattern) | seq scan of `players`, anti-joins; rows locked with `SKIP LOCKED`; 50,000 players. Each deletion then scans `play_attempts` (about 9 ms at 100,000 rows) | 14 |
 | Badge rarity (every 15 min): counted players, holders per badge (10,800 counted, 162,000 of their badges) | none (most of `player_badges`) | hash semi-join on the counted ids, parallel seq scan, hash aggregate; joining a CTE hashed all 300,000 badges and spilled (106 ms) | 60 |
 | A Stammtisch by code (join, probe, chip) | `stammtische_stammtisch_code_key` | unique probe | 0.01 |
 | A whole Stammtisch (summary, chip sheet, before booking a match): 6 members, 100 games, 400 seats, 60 weeks | `stammtische_stammtisch_code_key`, children's `_pkey` (stammtisch_id first) | index scans, JSON aggregates | 2 |

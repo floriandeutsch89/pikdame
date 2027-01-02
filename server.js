@@ -12,6 +12,7 @@ const WebSocket = require('ws');
 const GameManager = require('./game/GameManager');
 const { createPlayerStore } = require('./game/PlayerStore');
 const { createBadgeRarity } = require('./game/BadgeRarity');
+const { createGuestCleanup } = require('./game/GuestCleanup');
 const { computeEarnedBadges, computeRoundBadges, familyBadges, bossBadges, ROUND_BADGES } = require('./game/Badges');
 const BotTower = require('./game/BotTower');
 const { seasonalBacksFor } = require('./game/SeasonalBacks');
@@ -77,6 +78,7 @@ const yearStats = createYearStatsStore(db);
 yearStats.ready().catch((e) => console.error('[db] year stats not ready yet:', e.message));
 // Share of players per badge for the trophy cabinet: one cached query, started with the server.
 const badgeRarity = createBadgeRarity(db);
+const guestCleanup = createGuestCleanup(db);
 // PIKDAME_ACCOUNTS=0 switches the account feature off; the database stays required.
 const accountStore = process.env.PIKDAME_ACCOUNTS === '0' ? null : createPgAccountStore(db);
 const mailer = createMailer();
@@ -3227,6 +3229,8 @@ server.listen(PORT, () => {
   maybeFinalizeSeasons().catch((e) => logCrash('season-finale', e));
   // Play attempts older than 90 days are deleted (privacy page), also in public mode.
   try { playEvents.startRetention(); } catch (e) { logCrash('play-events', e); }
+  // Guests without a chosen name, idle for 30 days (privacy page).
+  try { guestCleanup.start(); } catch (e) { logCrash('guest-cleanup', e); }
   // Load the ONNX runtime + models now, not in the first bot turn: the one-off
   // ~40 MB then sits in the baseline instead of looking like a leak (#306).
   try {
