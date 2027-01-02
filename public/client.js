@@ -2110,8 +2110,8 @@
       return;
     }
     if (msg.type === 'gameHistory') {
-      // name null: a deleted account's seat (anonymised on the server).
-      const unnamed = L('Gelöschtes Konto', 'Deleted account');
+      // name null: a deleted account or an idle guest (anonymised on the server).
+      const unnamed = L('Ehemaliger Spieler', 'Former player');
       myGameHistory = (msg.games || []).map((g) => ({ ...g, players: (g.players || []).map((p) => (p.name == null ? { ...p, name: unnamed } : p)) }));
       if (!el('statsOverlay').classList.contains('hidden')) renderStatsMe();
       if (!el('statsOverlay').classList.contains('hidden') && !el('statsPaneHistory').classList.contains('hidden')) {
