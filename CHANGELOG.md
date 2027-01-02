@@ -3,6 +3,14 @@
 Alle nennenswerten Änderungen an Pik Dame werden hier dokumentiert.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach [SemVer](https://semver.org/lang/de/)
 
+## [2.157.4] - 2027-01-02
+
+### Fixed
+- Eine neue Partie lässt sich erst starten, wenn die laufende zu Ende ist
+- Stabilität: Pro Anschluss gibt es jetzt eine Obergrenze für gleichzeitig offene
+  Spiele, und wer ein neues Spiel öffnet, verlässt damit das vorige
+- Züge und Sitzordnung werden vom Server strenger geprüft
+
 ## [2.157.3] - 2027-01-02
 
 ### Changed
